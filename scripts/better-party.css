@@ -1330,6 +1330,36 @@ body:has(> #app) {
   font-size: 12px;
   padding: 6px 0;
 }
+/* The room snapshot owns the decision; never infer eligibility from a local toggle. */
+.bp-leaderboard-eligibility {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 7%);
+  color: rgb(255 255 255 / 70%);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+}
+.bp-leaderboard-eligibility strong {
+  color: #a7f3d0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.bp-leaderboard-eligibility[data-state='ineligible'] strong {
+  color: #fca5a5;
+}
+.bp-leaderboard-eligibility-compact {
+  padding: 6px 8px;
+  font-size: 10px;
+  text-align: left;
+}
+.bp-leaderboard-eligibility-compact strong {
+  font-size: 11px;
+}
+
 .bp-dashboard-footer {
   display: flex;
   flex-direction: column;

@@ -273,6 +273,10 @@ export interface TournamentState {
 
 export interface PartySnapshot {
   t: 'party';
+  leaderboardEligibility: {
+    status: 'possible' | 'ineligible' | 'qualified';
+    detail: string;
+  };
   pausedAt?: number | null;
   playlistRevision?: number;
   recordEligible?: boolean;

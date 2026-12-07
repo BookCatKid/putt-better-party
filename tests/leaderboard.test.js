@@ -80,6 +80,73 @@ test('exclude playlists, restarted matches, skipped or ended holes, timeout and 
   room.roundHistory[0].rows = [];
   expect(eligibleScores(room)).toEqual([]);
 });
+test('party snapshots explain the same leaderboard gate that records scores', () => {
+  const room = finalized('Player', 2, 100);
+  const player = [...room.players.values()][0];
+  room.phase = 'lobby';
+  expect(room.snapshot().leaderboardEligibility.status).toBe('possible');
+
+  room.config.mapSource = 'picked';
+  expect(room.snapshot().leaderboardEligibility).toMatchObject({ status: 'ineligible' });
+  room.config.mapSource = 'random';
+  room.config.courseVoting = true;
+  expect(room.snapshot().leaderboardEligibility.detail).toContain('voting');
+  room.config.courseVoting = false;
+  player.hostSpectator = true;
+  expect(room.snapshot().leaderboardEligibility.status).toBe('ineligible');
+  player.hostSpectator = false;
+  player.puttingLocked = true;
+  expect(room.snapshot().leaderboardEligibility.status).toBe('ineligible');
+  player.puttingLocked = false;
+
+  room.phase = 'playing';
+  room.roundHistory = [];
+  expect(room.snapshot().leaderboardEligibility.status).toBe('possible');
+  room.recordEligible = false;
+  expect(room.snapshot().leaderboardEligibility.status).toBe('ineligible');
+  room.recordEligible = true;
+  room.roundHistory = [
+    {
+      index: 0,
+      id: 'one',
+      title: 'Hole',
+      status: 'completed',
+      rows: [{ uid: player.uid, strokes: 5, timeMs: 100, status: 'timeout' }],
+    },
+  ];
+  expect(room.snapshot().leaderboardEligibility.detail).toContain('No remaining player');
+  room.roundHistory[0].rows[0].status = 'holed';
+  expect(room.snapshot().leaderboardEligibility.status).toBe('possible');
+  room.roundHistory = [{ index: 0, id: 'one', title: 'Hole', status: 'skipped', rows: [] }];
+  expect(room.snapshot().leaderboardEligibility.detail).toContain('skipped');
+
+  room.phase = 'final';
+  room.roundHistory = [
+    {
+      index: 0,
+      id: 'one',
+      title: 'Hole',
+      status: 'completed',
+      rows: [{ uid: player.uid, strokes: 2, timeMs: 100, status: 'holed' }],
+    },
+  ];
+  expect(room.snapshot().leaderboardEligibility.detail).toContain('every hole');
+  room.roundHistory.push({
+    index: 1,
+    id: 'two',
+    title: 'Hole',
+    status: 'completed',
+    rows: [{ uid: player.uid, strokes: 2, timeMs: 100, status: 'holed' }],
+  });
+  expect(eligibleScores(room)).toHaveLength(1);
+  expect(room.snapshot().leaderboardEligibility.status).toBe('qualified');
+  room.roundHistory[0].rows[0].status = 'timeout';
+  expect(eligibleScores(room)).toHaveLength(0);
+  expect(room.snapshot().leaderboardEligibility).toMatchObject({
+    status: 'ineligible',
+    detail: 'No player finished every hole.',
+  });
+});
 test('real room finalization writes a completed random match once and excludes a host restart', async () => {
   const db = new Database(':memory:');
   const board = new Leaderboard(db);

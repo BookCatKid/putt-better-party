@@ -66,6 +66,10 @@ try {
   await closePlaylistEditor(client);
   await click('Start party');
   await expect('s.phase==="playing"&&s.mapReady');
+  await waitFor(
+    client,
+    'document.querySelector(".bp-party-status .bp-leaderboard-eligibility")?.dataset.state==="ineligible"',
+  );
   const rect = await client.evalJS(
     '(()=>{let a=document.querySelector(".bp-toolbar").getBoundingClientRect(),b=document.querySelector(".bp-party-status").getBoundingClientRect();return {toolbarBottom:a.bottom,statusTop:b.top}})()',
   );
@@ -96,6 +100,10 @@ try {
   await click('End party');
   await click('Confirm');
   await expect('s.phase==="final"');
+  await waitFor(
+    client,
+    'document.querySelector(".bp-leaderboard-eligibility")?.dataset.state==="ineligible"',
+  );
   console.log('PASS host end through UI');
 } finally {
   console.log(
