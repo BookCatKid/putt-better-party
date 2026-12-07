@@ -50,6 +50,10 @@ try {
     client,
     '!!document.querySelector(".bp-dashboard") && !!document.querySelector("canvas")',
   );
+  await waitFor(
+    client,
+    'document.querySelector(".bp-dashboard-footer .bp-leaderboard-eligibility")?.dataset.state==="possible"',
+  );
   const desktop = await client.evalJS(
     '(()=>{const panel=document.querySelector(".bp-dashboard");const grid=document.querySelector(".bp-dashboard-grid");return {width:panel.getBoundingClientRect().width,columns:getComputedStyle(grid).gridTemplateColumns.split(" ").length,canvas:document.querySelector("canvas").getBoundingClientRect().width}})()',
   );
@@ -64,6 +68,15 @@ try {
   );
   await client.evalJS('document.querySelector(\'input[aria-label="Course voting"]\').click()');
   await state('s.config.courseVoting===true');
+  await waitFor(
+    client,
+    'document.querySelector(".bp-dashboard-footer .bp-leaderboard-eligibility")?.dataset.state==="ineligible"',
+  );
+  assert(
+    (
+      await client.evalJS('document.querySelector(".bp-leaderboard-eligibility").textContent')
+    ).includes('voting'),
+  );
   await client.evalJS('document.querySelector(\'input[aria-label="Elimination"]\').click()');
   await state('s.config.elimination===false');
   await click("I'm ready");

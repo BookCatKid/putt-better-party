@@ -361,7 +361,7 @@ def runtime_patch(s):
     s = replace_once(
         s,
         "phase:e.phase,holeIndex:e.holeIndex",
-        "bpPlaylistRevision:e.playlistRevision??0,bpPausedAt:e.pausedAt?Date.now()+e.pausedAt-e.now:null,recordEligible:e.recordEligible!==false,replayId:e.replayId??null,vote:e.vote?{...e.vote,endsAt:Date.now()+e.vote.endsAt-e.now}:null,bpInitialSnapshot:true,recoveryNotice:!!e.recoveryNotice,randomHistoryCount:e.randomHistoryCount??0,preparing:!!e.preparing,awaitingPlayers:e.awaitingPlayers??0,nextError:e.nextError??null,playlistTitles:e.playlistTitles??{},roundHistory:e.roundHistory??[],matchHistory:e.matchHistory??[],teams:e.teams??[],tournament:e.tournament??null,initialPlayers:e.initialPlayers??0,phase:e.phase,holeIndex:e.holeIndex",
+        "bpPlaylistRevision:e.playlistRevision??0,bpPausedAt:e.pausedAt?Date.now()+e.pausedAt-e.now:null,recordEligible:e.recordEligible!==false,leaderboardEligibility:e.leaderboardEligibility??null,replayId:e.replayId??null,vote:e.vote?{...e.vote,endsAt:Date.now()+e.vote.endsAt-e.now}:null,bpInitialSnapshot:true,recoveryNotice:!!e.recoveryNotice,randomHistoryCount:e.randomHistoryCount??0,preparing:!!e.preparing,awaitingPlayers:e.awaitingPlayers??0,nextError:e.nextError??null,playlistTitles:e.playlistTitles??{},roundHistory:e.roundHistory??[],matchHistory:e.matchHistory??[],teams:e.teams??[],tournament:e.tournament??null,initialPlayers:e.initialPlayers??0,phase:e.phase,holeIndex:e.holeIndex",
     )
     s = replace_once(
         s,
@@ -641,6 +641,30 @@ def game_patch(s):
         part = s[start:end]
         part = replace_once(part, "(0,J.jsx)(yt,{mode:`party`})", "(0,J.jsx)(BpReplayLink,{})")
         s = s[:start] + part + s[end:]
+    # One server-owned eligibility status in every match phase. This uses the
+    # original scoreboard/results mount points rather than a second floating HUD.
+    for component_name, anchor, addition in [
+        (
+            "It",
+            "(0,J.jsx)(BpUpcoming,{})",
+            "(0,J.jsx)(BpUpcoming,{}),(0,J.jsx)(BpLeaderboardStatus,{compact:!0})",
+        ),
+        (
+            "Lt",
+            "children:d?`Final results…`:`Standings`}),",
+            "children:d?`Final results…`:`Standings`}),(0,J.jsx)(BpLeaderboardStatus,{compact:!0}),",
+        ),
+        (
+            "Ht",
+            "children:`Party over`}),(0,J.jsx)(`div`",
+            "children:`Party over`}),(0,J.jsx)(BpLeaderboardStatus,{compact:!0}),(0,J.jsx)(`div`",
+        ),
+    ]:
+        start = s.index("function " + component_name + "(")
+        end = s.index("function ", start + 10)
+        part = replace_once(s[start:end], anchor, addition)
+        s = s[:start] + part + s[end:]
+
     # Six sites by contract: every rounded-full swatch that fell back to the
     # roster hue - lobby rows, standings, the podium circle and feed entries -
     # prefers a selected ball colour when the player has one.

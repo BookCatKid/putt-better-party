@@ -1,4 +1,35 @@
 // Lobby-only overlay, rendered above the original procedural preview scene.
+/** The server reports eligibility using the same gate that records leaderboard scores. */
+function BpLeaderboardStatus({ compact = false }) {
+  const eligibility = useBetterPartyState(betterPartyStore, (party) =>
+    party.bpInitialSnapshot ? party.leaderboardEligibility : null,
+  );
+  if (!eligibility) {
+    return null;
+  }
+  const heading = {
+    possible: 'Leaderboard eligible',
+    ineligible: 'Not leaderboard eligible',
+    qualified: 'Leaderboard scores qualified',
+  }[eligibility.status];
+  if (!heading) {
+    return null;
+  }
+  return BetterPartyReact.createElement(
+    'div',
+    {
+      className:
+        'bp-leaderboard-eligibility' + (compact ? ' bp-leaderboard-eligibility-compact' : ''),
+      'data-state': eligibility.status,
+      role: 'status',
+    },
+    [
+      BetterPartyReact.createElement('strong', { key: 'heading' }, heading),
+      BetterPartyReact.createElement('span', { key: 'detail' }, eligibility.detail),
+    ],
+  );
+}
+
 /**
  * Completed matches, newest first.
  *
@@ -393,6 +424,7 @@ function BpLobbyDashboard() {
           ]),
         ]),
         createElement('footer', { className: 'bp-dashboard-footer' }, [
+          createElement(BpLeaderboardStatus, {}),
           createElement(
             'div',
             { className: 'bp-dashboard-summary text-xs text-white/60', role: 'status' },

@@ -1,4 +1,5 @@
 import { parseBallAppearance } from './ball-cosmetics.js';
+import { leaderboardEligibility } from './leaderboard.js';
 import { isHostAction, normalizedName } from './host-actions.js';
 import { JoinRefused } from './join-errors.js';
 import { newReplayId, RoundReplayCapture } from './replays.js';
@@ -450,6 +451,7 @@ export class Room {
   snapshot(): PartySnapshot {
     return {
       t: 'party',
+      leaderboardEligibility: leaderboardEligibility(this),
       pausedAt: this.pausedAt,
       playlistRevision: this.playlistRevision,
       recordEligible: this.recordEligible,

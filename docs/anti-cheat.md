@@ -135,6 +135,13 @@ timeouts, elimination, and late joiners who missed a hole are therefore all
 ineligible. The gate is a whitelist: an unexpected condition yields no score
 rather than a score with a caveat.
 
+The party lobby, live score panel, and round/final results show this decision as a
+server-supplied status. **Eligible before the final result means possible, not
+guaranteed**: each player still needs a valid holed score for every round.
+The status turns ineligible when the match is invalidated or no remaining player
+can qualify. At the end it reports how many player scores qualified, not how
+many existing personal bests were replaced.
+
 ## What the server cannot enforce
 
 These are properties of the architecture, not bugs waiting to be found.
