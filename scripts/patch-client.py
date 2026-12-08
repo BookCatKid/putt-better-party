@@ -282,6 +282,27 @@ const isTransportSpectator = _e;
     # Authored as a module; `jt`, the engine's animated-overlay budget, arrives
     # as a parameter rather than a captured bundle global.
     source += authored_module(root / "scripts/bp-ghost-color.js")
+    # The original party ball tag is a colored-initials canvas sprite (Jn).
+    # Read the authoritative per-player count from the board; do not create a
+    # second overlay or poll player sockets. The original memo/disposer owns
+    # regenerating the tiny texture when that one player's count changes.
+    start = source.index("function Jn(")
+    end = source.index("function Yn(", start)
+    part = source[start:end]
+    part = replace_once(
+        part,
+        "function Jn({player:e}){let t=(0,J.useRef)(null)",
+        "function Jn({player:e}){let bpPutts=w(M,state=>state.board?.putts?.find(p=>p.uid===e.uid)?.strokes??null),t=(0,J.useRef)(null)",
+    )
+    part = replace_once(
+        part,
+        "map:qn(Kn(e.name),e.hue)",
+        "map:bpPutts===null?qn(Kn(e.name),e.hue):bpPartyNametag(Kn(e.name),e.hue,bpPutts,De)",
+    )
+    part = replace_once(part, "[e.name,e.hue]", "[e.name,e.hue,bpPutts]")
+    part = replace_once(part, "scale:[.26,.13,1]", "scale:[bpPutts===null?0.26:0.39,0.13,1]")
+    source = source[:start] + part + source[end:]
+    source += authored_module(root / "scripts/party-nametag.js")
     source = replace_once(
         source,
         "Se=ge||xe;return",
@@ -641,6 +662,18 @@ def game_patch(s):
         part = s[start:end]
         part = replace_once(part, "(0,J.jsx)(yt,{mode:`party`})", "(0,J.jsx)(BpReplayLink,{})")
         s = s[:start] + part + s[end:]
+    # Put this hole's result in the existing between-hole player row instead
+    # of adding a separate card or confusing the match total with this hole.
+    start = s.index("function Lt(")
+    end = s.index("function ", start + 10)
+    part = s[start:end]
+    part = replace_once(
+        part,
+        "children:[e.name,e.uid===o?` (you)`:``,e.alive?``:` · out`]}),",
+        "children:[e.name,e.uid===o?` (you)`:``,e.alive?``:` · out`]}),(0,J.jsx)(BpRoundPutts,{uid:e.uid}),",
+    )
+    s = s[:start] + part + s[end:]
+
     # The final results list contains player UIDs in individual play. In team
     # play the row UID is a team, so an extra per-player list covers that mode
     # and players who left before finalization.

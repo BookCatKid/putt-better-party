@@ -137,6 +137,17 @@ test('two players on one team add up on the same hole', async () => {
   // Three players: Team 1 is Host and Third, Team 2 is Second alone.
   const { room, host, guests } = await startedRoom(['Second', 'Third']);
   try {
+    room.handle(host.ws, { t: 'prog', st: 2 });
+    room.handle(guests[0].ws, { t: 'prog', st: 5 });
+    room.handle(guests[1].ws, { t: 'prog', st: 3 });
+    // Team standings have aggregated UIDs, but the live board also names
+    // each member's current count so tags and the HUD can show individual putts.
+    expect(room.board().putts).toEqual([
+      { uid: host.identity.uid, strokes: 2 },
+      { uid: guests[0].identity.uid, strokes: 5 },
+      { uid: guests[1].identity.uid, strokes: 3 },
+    ]);
+    expect(room.board().standings.every((row) => row.uid.startsWith('team-'))).toBe(true);
     room.handle(host.ws, { f: 1, s: 2, p: 3 });
     room.handle(guests[1].ws, { f: 1, s: 3, p: 3 });
     room.handle(guests[0].ws, { f: 1, s: 5, p: 3 });

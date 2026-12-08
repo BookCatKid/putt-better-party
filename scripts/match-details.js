@@ -930,3 +930,48 @@ function BpLeaderboardExtraPlayers() {
     ),
   ]);
 }
+
+/** Display this hole's saved score beside each existing between-hole standings row. */
+function BpRoundPutts({ uid }) {
+  const party = useBetterPartyState(betterPartyStore, (state) => state);
+  const round = party.roundHistory?.at(-1);
+  if (!round) {
+    return null;
+  }
+  const team = (party.teams ?? []).find((entry) => entry.id === uid);
+  const memberIds = team?.members ?? [uid];
+  const scores = memberIds
+    .map((memberId) => round.rows.find((entry) => entry.uid === memberId))
+    .filter((score) => score !== undefined);
+  if (!scores.length) {
+    return null;
+  }
+  const cell = bpScoreCell(round, scores);
+  const individual = team
+    ? scores
+        .map((score) => {
+          const player = party.roster.find((entry) => entry.uid === score.uid);
+          return (player?.name ?? 'Player') + ': ' + (score.strokes ?? score.status);
+        })
+        .join(' · ')
+    : '';
+  const count =
+    team && scores.length > 1 && scores.every((score) => score.status === 'holed')
+      ? scores.map((score) => score.strokes).join(' + ')
+      : String(cell.label);
+  const label =
+    cell.status === 'holed' ? count + ' putts' : count + (cell.flag ? ' ' + cell.flag : '');
+  return BetterPartyReact.createElement(
+    'span',
+    {
+      className: 'bp-round-putts',
+      'data-status': cell.status,
+      title:
+        individual ||
+        (cell.status === 'timeout'
+          ? 'Timed out; penalty, not actual putts'
+          : 'This hole: ' + label),
+    },
+    label,
+  );
+}

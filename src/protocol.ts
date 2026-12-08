@@ -216,6 +216,8 @@ export interface RosterFrame {
 export interface BoardFrame {
   t: 'board';
   standings: Standing[];
+  /** Individual strokes this hole, including members of an aggregated team. */
+  putts: Array<{ uid: string; strokes: number }>;
   alive: number;
   holed: number;
 }
