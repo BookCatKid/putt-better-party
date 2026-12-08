@@ -1,6 +1,6 @@
 import type { Database } from 'bun:sqlite';
 import type { Room } from './room.js';
-import type { PartySnapshot } from './room-types.js';
+import type { LeaderboardResult, PartySnapshot } from './room-types.js';
 
 /** The same match-level gate is used by the public leaderboard and the party UI. */
 function leaderboardExclusion(room: Room): string | null {
@@ -66,7 +66,11 @@ export function leaderboardEligibility(room: Room): PartySnapshot['leaderboardEl
   if (
     room.phase !== 'lobby' &&
     room.roundHistory.length > 0 &&
-    ![...room.players.keys()].some((uid) => qualifyingRows(room, uid))
+    ![
+      ...(room.roundHistory.length === room.config.holes
+        ? room.issued.keys()
+        : room.players.keys()),
+    ].some((uid) => qualifyingRows(room, uid))
   ) {
     return {
       status: 'ineligible',
@@ -75,8 +79,61 @@ export function leaderboardEligibility(room: Room): PartySnapshot['leaderboardEl
   }
   return {
     status: 'possible',
-    detail: 'Players must hole out on every hole for their scores to count.',
+    detail:
+      room.config.elimination && room.config.holes > 1
+        ? 'Players must finish every planned hole. Multiplayer elimination can end the match early, making all scores ineligible.'
+        : 'Players must hole out on every hole for their scores to count.',
   };
+}
+
+/**
+ * Include every participant who actually played, including a finisher who left
+ * before the results countdown ended. A lobby-only visitor is not a competitor.
+ */
+function leaderboardParticipants(room: Room) {
+  const played = new Set(
+    [...room.players.values()].filter((player) => player.participated).map((player) => player.uid),
+  );
+  for (const round of room.roundHistory) {
+    for (const row of round.rows) {
+      played.add(row.uid);
+    }
+  }
+  return [...room.issued.values()]
+    .filter((identity) => played.has(identity.uid))
+    .map(({ uid, name }) => ({ uid, name }));
+}
+
+/** A failed database transaction must not be described as a valid saved score. */
+export function leaderboardSaveFailed(room: Room): LeaderboardResult[] {
+  return leaderboardParticipants(room).map(({ uid, name }) => ({
+    uid,
+    name,
+    status: 'error',
+    detail: 'The leaderboard could not save this match.',
+  }));
+}
+
+function ineligibleReason(room: Room, uid: string): string {
+  const excluded = leaderboardExclusion(room);
+  if (excluded) {
+    return excluded;
+  }
+  const rounds = room.roundHistory.map((round) => round.rows.find((row) => row.uid === uid));
+  if (rounds.some((row) => !row)) {
+    return 'Did not play every hole.';
+  }
+  if (rounds.some((row) => row?.status === 'timeout')) {
+    return 'Timed out on at least one hole.';
+  }
+  if (rounds.some((row) => row?.status === 'eliminated')) {
+    return 'Eliminated before finishing every hole.';
+  }
+  return 'Did not hole out on every hole.';
+}
+
+export interface EligibleScore extends BestScore {
+  uid: string;
 }
 
 export interface BestScore {
@@ -88,18 +145,22 @@ export interface BestScore {
   /** The match whose replays document this score, when one was recorded. */
   replayId: string | null;
 }
-export function eligibleScores(room: Room, now = Date.now()): BestScore[] {
+export function eligibleScores(room: Room, now = Date.now()): EligibleScore[] {
   if (room.phase !== 'final' || leaderboardExclusion(room)) {
     return [];
   }
-  return [...room.players.values()].flatMap((player) => {
-    const rows = qualifyingRows(room, player.uid);
+  // Finished round records outlive a participant's connection and even an
+  // explicit Leave party. The issued identity keeps their recorded name, while
+  // the all-holes check excludes anyone who left before completing the match.
+  return [...room.issued.values()].flatMap((identity) => {
+    const rows = qualifyingRows(room, identity.uid);
     if (!rows) {
       return [];
     }
     return [
       {
-        name: player.name,
+        uid: identity.uid,
+        name: identity.name,
         holes: room.config.holes,
         strokes: rows.reduce((total, row) => total + (row?.strokes ?? 0), 0),
         timeMs: rows.reduce((total, row) => total + (row?.timeMs ?? 0), 0),
@@ -138,31 +199,64 @@ export class Leaderboard {
       this.db.exec('ALTER TABLE party_best_scores ADD COLUMN replayId TEXT');
     }
   }
-  record(room: Room) {
-    const scores = eligibleScores(room);
-    if (!scores.length) {
-      return;
+  /** Return what SQLite actually accepted, rather than predicting from the score alone. */
+  record(room: Room): LeaderboardResult[] {
+    if (room.phase !== 'final') {
+      return [];
     }
-    const upsert = this.db.query(`INSERT INTO party_best_scores
-      (name_key, name, holes, strokes, timeMs, achievedAt, replayId)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(name_key, holes) DO UPDATE SET name=excluded.name, strokes=excluded.strokes,
-      timeMs=excluded.timeMs, achievedAt=excluded.achievedAt, replayId=excluded.replayId
-      WHERE excluded.strokes < party_best_scores.strokes OR
-      (excluded.strokes = party_best_scores.strokes AND excluded.timeMs < party_best_scores.timeMs)`);
-    this.db.transaction(() => {
-      for (const score of scores) {
-        upsert.run(
-          score.name.normalize('NFKC').toLowerCase(),
-          score.name,
-          score.holes,
-          score.strokes,
-          score.timeMs,
-          score.achievedAt,
-          score.replayId,
-        );
+    const participants = leaderboardParticipants(room);
+    const scores = eligibleScores(room);
+    const byUid = new Map(scores.map((score) => [score.uid, score]));
+    const outcomes = new Map<string, LeaderboardResult>();
+
+    for (const player of participants) {
+      if (!byUid.has(player.uid)) {
+        outcomes.set(player.uid, {
+          ...player,
+          status: 'ineligible',
+          detail: ineligibleReason(room, player.uid),
+        });
       }
-    })();
+    }
+
+    if (scores.length) {
+      const upsert = this.db.query(`INSERT INTO party_best_scores
+        (name_key, name, holes, strokes, timeMs, achievedAt, replayId)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(name_key, holes) DO UPDATE SET name=excluded.name, strokes=excluded.strokes,
+        timeMs=excluded.timeMs, achievedAt=excluded.achievedAt, replayId=excluded.replayId
+        WHERE excluded.strokes < party_best_scores.strokes OR
+        (excluded.strokes = party_best_scores.strokes AND excluded.timeMs < party_best_scores.timeMs)`);
+
+      // Same-name competitors share a leaderboard identity. Store the best run
+      // first so only the run that remains in the database is marked "posted".
+      const ordered = [...scores].sort(
+        (left, right) => left.strokes - right.strokes || left.timeMs - right.timeMs,
+      );
+      this.db.transaction(() => {
+        for (const score of ordered) {
+          const changed =
+            upsert.run(
+              score.name.normalize('NFKC').toLowerCase(),
+              score.name,
+              score.holes,
+              score.strokes,
+              score.timeMs,
+              score.achievedAt,
+              score.replayId,
+            ).changes > 0;
+          outcomes.set(score.uid, {
+            uid: score.uid,
+            name: score.name,
+            status: changed ? 'posted' : 'not-improved',
+            detail: changed
+              ? 'New personal best saved to the leaderboard.'
+              : 'An equal or better personal best is already on the leaderboard.',
+          });
+        }
+      })();
+    }
+    return participants.map((player) => outcomes.get(player.uid)!);
   }
   list(holes: number, search: string, offset: number) {
     const query =

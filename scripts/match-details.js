@@ -859,3 +859,74 @@ function BpReplayLink() {
     'View party replays',
   );
 }
+/** One final-result marker per actual player, not per team or per hole. */
+function BpPlayerLeaderboardResult({ uid }) {
+  const result = useBetterPartyState(betterPartyStore, (state) =>
+    (state.leaderboardResults ?? []).find((entry) => entry.uid === uid),
+  );
+  if (!result) {
+    return null;
+  }
+  const labels = {
+    posted: ['✓', 'Posted'],
+    'not-improved': ['=', 'Best kept'],
+    ineligible: ['×', 'Ineligible'],
+    error: ['!', 'Not saved'],
+  };
+  const [symbol, label] = labels[result.status] ?? labels.error;
+  return BetterPartyReact.createElement(
+    'span',
+    {
+      className: 'bp-player-leaderboard-result',
+      'data-status': result.status,
+      title: label + ' — ' + result.detail,
+      'aria-label': result.name + ': ' + label + '. ' + result.detail,
+    },
+    [
+      BetterPartyReact.createElement('span', { key: 'icon', 'aria-hidden': true }, symbol),
+      BetterPartyReact.createElement('span', { key: 'label', 'aria-hidden': true }, label),
+    ],
+  );
+}
+
+/**
+ * Ordinary final standings contain player UIDs, so badges are inline.
+ * Team standings contain team UIDs; a finisher can also leave before final
+ * ranking. Both need a separate small player list instead of incorrect badges
+ * attached to teams or vanishing scores.
+ */
+function BpLeaderboardExtraPlayers() {
+  const results = useBetterPartyState(betterPartyStore, (state) => state.leaderboardResults ?? []);
+  const final = useBetterPartyState(betterPartyStore, (state) => state.final);
+  const teams = useBetterPartyState(betterPartyStore, (state) => state.teams ?? []);
+  if (!final || !results.length) {
+    return null;
+  }
+  const included = new Set(final.standings.map((row) => row.uid));
+  const extra = teams.length ? results : results.filter((row) => !included.has(row.uid));
+  if (!extra.length) {
+    return null;
+  }
+  const createElement = BetterPartyReact.createElement;
+  return createElement('section', { className: 'bp-extra-leaderboard-results' }, [
+    createElement(
+      'p',
+      { key: 'title', className: 'bp-extra-leaderboard-heading' },
+      'Player leaderboard results',
+    ),
+    createElement(
+      'ul',
+      { key: 'players' },
+      extra.map((player) =>
+        createElement('li', { key: player.uid }, [
+          createElement(
+            'span',
+            { key: 'name', className: 'bp-extra-leaderboard-name' },
+            player.name,
+          ),
+          createElement(BpPlayerLeaderboardResult, { key: 'status', uid: player.uid }),
+        ]),
+      ),
+    ),
+  ]);
+}

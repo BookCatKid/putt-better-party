@@ -66,9 +66,12 @@ try {
   await closePlaylistEditor(client);
   await click('Start party');
   await expect('s.phase==="playing"&&s.mapReady');
-  await waitFor(
-    client,
-    'document.querySelector(".bp-party-status .bp-leaderboard-eligibility")?.dataset.state==="ineligible"',
+  assert.equal(
+    await client.evalJS(
+      'document.querySelectorAll(".bp-leaderboard-eligibility, .bp-leaderboard-indicator").length',
+    ),
+    0,
+    'The in-game HUD must not show leaderboard eligibility',
   );
   const rect = await client.evalJS(
     '(()=>{let a=document.querySelector(".bp-toolbar").getBoundingClientRect(),b=document.querySelector(".bp-party-status").getBoundingClientRect();return {toolbarBottom:a.bottom,statusTop:b.top}})()',
@@ -102,8 +105,43 @@ try {
   await expect('s.phase==="final"');
   await waitFor(
     client,
-    'document.querySelector(".bp-leaderboard-eligibility")?.dataset.state==="ineligible"',
+    'document.querySelector(".bp-player-leaderboard-result")?.dataset.status==="ineligible"',
   );
+  assert.equal(
+    await client.evalJS('document.querySelectorAll(".bp-extra-leaderboard-results").length'),
+    0,
+    'Individual standings display the per-player result inline',
+  );
+  assert.equal(
+    await client.evalJS(
+      'document.querySelectorAll(".bp-leaderboard-eligibility, .bp-leaderboard-indicator").length',
+    ),
+    0,
+    'Final results must not show leaderboard eligibility',
+  );
+  // The badge is a renderer of the server's persisted status, not a
+  // prediction based on the local scoreboard. Exercise every visible label.
+  for (const [outcome, label] of [
+    ['posted', 'Posted'],
+    ['not-improved', 'Best kept'],
+    ['ineligible', 'Ineligible'],
+  ]) {
+    await client.evalJS(
+      '(async()=>{const store=(await import("/assets/runtime-DL2fiDAQ.js")).E;store.setState(s=>({...s,leaderboardResults:s.leaderboardResults.map(result=>({...result,status:' +
+        JSON.stringify(outcome) +
+        '}))}))})()',
+    );
+    await waitFor(
+      client,
+      'document.querySelector(".bp-player-leaderboard-result")?.dataset.status===' +
+        JSON.stringify(outcome),
+    );
+    assert(
+      (
+        await client.evalJS('document.querySelector(".bp-player-leaderboard-result").textContent')
+      ).includes(label),
+    );
+  }
   console.log('PASS host end through UI');
 } finally {
   console.log(
