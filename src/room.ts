@@ -593,6 +593,9 @@ export class Room {
     return {
       t: 'board',
       standings: this.standings(),
+      putts: [...this.players.values()]
+        .filter((player) => player.participated)
+        .map((player) => ({ uid: player.uid, strokes: player.strokes })),
       alive: rows.length,
       holed: rows.filter((player) => player.success).length,
     };

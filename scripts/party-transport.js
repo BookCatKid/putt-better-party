@@ -456,6 +456,7 @@ function connectBetterParty(code, identity, options = {}) {
       case 'board':
         bind.setBoard({
           standings: message.standings,
+          putts: message.putts,
           alive: message.alive,
           holed: message.holed,
         });

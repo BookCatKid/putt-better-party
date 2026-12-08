@@ -26,11 +26,40 @@ function BpWatchName({ row, isSelf }) {
     canWatch(party, phase) && watchCandidates(party).some((player) => player.uid === row.uid);
   const selected = followTarget(party, phase)?.uid === row.uid;
   const className =
-    'flex-1 truncate text-xs font-medium ' +
+    'flex min-w-0 flex-1 items-center text-xs font-medium ' +
     (row.alive ? 'text-white/90' : 'text-white/50 line-through');
+  const team = (party.teams ?? []).find((entry) => entry.id === row.uid);
+  const memberIds = team?.members ?? [row.uid];
+  const scores = memberIds
+    .map((uid) => ({
+      uid,
+      value: party.board?.putts?.find((entry) => entry.uid === uid)?.strokes,
+    }))
+    .filter((entry) => typeof entry.value === 'number');
+  const currentPutts = scores.reduce((total, entry) => total + entry.value, 0);
+  const scoreTitle = team
+    ? scores
+        .map((entry) => {
+          const player = party.roster.find((member) => member.uid === entry.uid);
+          return (player?.name ?? 'Player') + ': ' + entry.value + ' putts';
+        })
+        .join(' · ')
+    : 'Current hole: ' + currentPutts + ' putts';
+  const count = scores.length
+    ? createElement(
+        'span',
+        { key: 'putts', className: 'bp-current-putts', title: scoreTitle },
+        ' · ' + currentPutts,
+      )
+    : null;
   const mark = createElement(BpLeftMark, { row, key: 'left' });
+  const name = createElement(
+    'span',
+    { key: 'name', className: 'min-w-0 truncate' },
+    row.name + (isSelf ? ' (you)' : ''),
+  );
   if (!enabled) {
-    return createElement('span', { className }, [row.name + (isSelf ? ' (you)' : ''), mark]);
+    return createElement('span', { className }, [name, count, mark]);
   }
   return createElement(
     'button',
@@ -42,7 +71,7 @@ function BpWatchName({ row, isSelf }) {
       'aria-label': 'Follow ' + row.name,
       title: 'Follow ' + row.name,
     },
-    [row.name, mark],
+    [name, count, mark],
   );
 }
 
