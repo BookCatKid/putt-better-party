@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Room } from '../src/room.js';
-import { Leaderboard, eligibleScores } from '../src/leaderboard.js';
+import { Leaderboard, eligibleScores, leaderboardSaveFailed } from '../src/leaderboard.js';
 import { ReplayArchive, newReplayId } from '../src/replays.js';
 import { leaderboardPage } from '../src/http-routes.js';
 
@@ -85,6 +85,10 @@ test('party snapshots explain the same leaderboard gate that records scores', ()
   const player = [...room.players.values()][0];
   room.phase = 'lobby';
   expect(room.snapshot().leaderboardEligibility.status).toBe('possible');
+  expect(room.snapshot().leaderboardEligibility.detail).toContain('Multiplayer elimination');
+  room.config.elimination = false;
+  expect(room.snapshot().leaderboardEligibility.detail).not.toContain('elimination');
+  room.config.elimination = true;
 
   room.config.mapSource = 'picked';
   expect(room.snapshot().leaderboardEligibility).toMatchObject({ status: 'ineligible' });
@@ -147,6 +151,192 @@ test('party snapshots explain the same leaderboard gate that records scores', ()
     detail: 'No player finished every hole.',
   });
 });
+test('multiplayer scores qualify independently and the party status stays eligible for finishers', () => {
+  const room = finalized('Alice', 2, 100);
+  const bob = room.issue('Bob');
+  const charlie = room.issue('Charlie');
+  room.players.set(bob.uid, { ...bob, participated: true });
+  room.players.set(charlie.uid, { ...charlie, participated: true });
+  for (const [index, round] of room.roundHistory.entries()) {
+    round.rows.push(
+      { uid: bob.uid, strokes: 3, timeMs: 200, status: 'holed' },
+      {
+        uid: charlie.uid,
+        strokes: index === 0 ? 8 : 4,
+        timeMs: 300,
+        status: index === 0 ? 'timeout' : 'holed',
+      },
+    );
+  }
+  const allRounds = room.roundHistory;
+  const db = new Database(':memory:');
+  const board = new Leaderboard(db);
+  try {
+    room.phase = 'playing';
+    room.roundHistory = allRounds.slice(0, 1);
+    expect(room.snapshot().leaderboardEligibility.status).toBe('possible');
+
+    room.roundHistory = allRounds;
+    room.phase = 'final';
+    expect(eligibleScores(room).map(({ name }) => name)).toEqual(['Alice', 'Bob']);
+    expect(room.snapshot().leaderboardEligibility).toMatchObject({
+      status: 'qualified',
+      detail: expect.stringContaining('2 players qualified'),
+    });
+
+    board.record(room);
+    expect(board.list(2, '', 0).rows.map(({ name, strokes }) => [name, strokes])).toEqual([
+      ['Alice', 4],
+      ['Bob', 6],
+    ]);
+
+    room.roundHistory[0].rows[0].status = 'timeout';
+    expect(room.snapshot().leaderboardEligibility.detail).toContain('1 player qualified');
+    room.roundHistory[0].rows[1].status = 'timeout';
+    expect(room.snapshot().leaderboardEligibility.status).toBe('ineligible');
+  } finally {
+    room.dispose();
+    db.close();
+  }
+});
+
+test('a multiplayer finisher who leaves during results still receives their earned score', async () => {
+  const db = new Database(':memory:');
+  const board = new Leaderboard(db);
+  const room = new Room('ABCDE', maps, {
+    countdown: 1,
+    results: 40,
+    onFinalize: (finished) => board.record(finished),
+  });
+  const enter = (name, host = false) => {
+    const identity = room.issue(name);
+    const ws = { data: {}, send() {}, close() {} };
+    room.handle(ws, {
+      t: 'join',
+      ...identity,
+      protocol: 2,
+      ...(host ? { host: room.hostToken } : {}),
+    });
+    return { ws, identity };
+  };
+  try {
+    const host = enter('Host', true);
+    const guest = enter('Guest');
+    room.handle(host.ws, { t: 'config', config: { holes: 1, elimination: false } });
+    room.handle(host.ws, { t: 'start' });
+    for (let attempt = 0; attempt < 100 && room.phase !== 'playing'; attempt++) {
+      await Bun.sleep(5);
+    }
+    expect(room.phase).toBe('playing');
+    room.handle(host.ws, { f: 1, s: 2, p: 3 });
+    room.handle(guest.ws, { f: 1, s: 3, p: 3 });
+    expect(room.phase).toBe('hole-results');
+    expect(room.roundHistory[0].rows).toHaveLength(2);
+    room.handle(guest.ws, { t: 'leave' });
+    expect(room.players.has(guest.identity.uid)).toBe(false);
+    for (let attempt = 0; attempt < 100 && room.phase !== 'final'; attempt++) {
+      await Bun.sleep(5);
+    }
+    expect(room.phase).toBe('final');
+    expect(room.snapshot().leaderboardResults).toMatchObject([
+      { name: 'Host', status: 'posted' },
+      { name: 'Guest', status: 'posted' },
+    ]);
+    expect(
+      board
+        .list(1, '', 0)
+        .rows.map(({ name }) => name)
+        .sort(),
+    ).toEqual(['Guest', 'Host']);
+  } finally {
+    room.dispose();
+    db.close();
+  }
+});
+
+test('per-player results distinguish a saved best, an existing record, and ineligible play', () => {
+  const db = new Database(':memory:');
+  const board = new Leaderboard(db);
+  try {
+    const first = finalized('Alice', 3, 120);
+    const posted = board.record(first);
+    expect(posted).toMatchObject([{ name: 'Alice', status: 'posted' }]);
+    expect(board.record(first)).toMatchObject([{ status: 'not-improved' }]);
+    expect(board.record(finalized('ALICE', 4, 20))).toMatchObject([{ status: 'not-improved' }]);
+    expect(board.record(finalized('Alice', 3, 80))).toMatchObject([{ status: 'posted' }]);
+    const excluded = finalized('Alice', 1, 10);
+    excluded.config.courseVoting = true;
+    expect(board.record(excluded)).toMatchObject([
+      { status: 'ineligible', detail: expect.stringContaining('voting') },
+    ]);
+    expect(board.list(2, '', 0).rows.map(({ strokes, timeMs }) => [strokes, timeMs])).toEqual([
+      [6, 160],
+    ]);
+  } finally {
+    db.close();
+  }
+});
+
+test('two players with the same name receive outcomes matching the stored record', () => {
+  const db = new Database(':memory:');
+  const board = new Leaderboard(db);
+  const room = finalized('Alex', 3, 200);
+  const second = room.issue('Alex');
+  room.players.set(second.uid, { ...second, participated: true });
+  for (const round of room.roundHistory) {
+    round.rows.push({ uid: second.uid, strokes: 2, timeMs: 100, status: 'holed' });
+  }
+  try {
+    const result = board.record(room);
+    expect(result.map(({ status }) => status)).toEqual(['not-improved', 'posted']);
+    expect(board.list(2, '', 0).rows).toHaveLength(1);
+    expect(board.list(2, '', 0).rows[0].strokes).toBe(4);
+  } finally {
+    db.close();
+    room.dispose();
+  }
+});
+
+test('a match with eligible and ineligible teammates reports each player separately', () => {
+  const db = new Database(':memory:');
+  const board = new Leaderboard(db);
+  const room = finalized('Host', 2, 100);
+  const teammate = room.issue('Teammate');
+  room.players.set(teammate.uid, { ...teammate, participated: true });
+  room.config.teams = true;
+  for (const [index, round] of room.roundHistory.entries()) {
+    round.rows.push({
+      uid: teammate.uid,
+      strokes: 3,
+      timeMs: 150,
+      status: index === 0 ? 'timeout' : 'holed',
+    });
+  }
+  try {
+    expect(board.record(room).map(({ status }) => status)).toEqual(['posted', 'ineligible']);
+    expect(board.list(2, '', 0).rows.map(({ name }) => name)).toEqual(['Host']);
+  } finally {
+    room.dispose();
+    db.close();
+  }
+});
+
+test('failed writes are explicitly marked not saved, never posted', () => {
+  const db = new Database(':memory:');
+  const board = new Leaderboard(db);
+  const room = finalized('Alice', 2, 100);
+  db.exec('DROP TABLE party_best_scores');
+  try {
+    expect(() => board.record(room)).toThrow();
+    expect(leaderboardSaveFailed(room)).toMatchObject([
+      { status: 'error', detail: expect.stringContaining('could not save') },
+    ]);
+  } finally {
+    db.close();
+    room.dispose();
+  }
+});
+
 test('real room finalization writes a completed random match once and excludes a host restart', async () => {
   const db = new Database(':memory:');
   const board = new Leaderboard(db);
@@ -187,7 +377,12 @@ test('real room finalization writes a completed random match once and excludes a
     }
     await wait(() => room.phase === 'final');
     expect(board.list(2, '', 0).rows.map((row) => row.strokes)).toEqual([4, 6]);
+    expect(room.snapshot().leaderboardResults.map(({ status }) => status)).toEqual([
+      'posted',
+      'posted',
+    ]);
     room.handle(host, { t: 'rematch' });
+    expect(room.snapshot().leaderboardResults).toEqual([]);
     room.handle(host, { t: 'start' });
     await wait(() => room.phase === 'playing');
     room.handle(host, { t: 'host-action', action: 'restart', matchId: room.matchId, holeIndex: 0 });
@@ -198,6 +393,10 @@ test('real room finalization writes a completed random match once and excludes a
     }
     await wait(() => room.phase === 'final');
     expect(board.list(2, '', 0).rows.map((row) => row.strokes)).toEqual([4, 6]);
+    expect(room.snapshot().leaderboardResults.map(({ status }) => status)).toEqual([
+      'ineligible',
+      'ineligible',
+    ]);
   } finally {
     room.dispose();
     db.close();

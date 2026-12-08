@@ -5,7 +5,7 @@
  * pieces that exist because a process must construct and own them.
  */
 import { ReplayArchive } from './replays.js';
-import { Leaderboard } from './leaderboard.js';
+import { Leaderboard, leaderboardSaveFailed } from './leaderboard.js';
 import { PlaylistJobs } from './playlist-generator.js';
 import { createAdmin } from './admin.js';
 import { Room } from './room.js';
@@ -60,10 +60,11 @@ const onReplayRound = replayArchive.record.bind(replayArchive);
 const playlistJobs = new PlaylistJobs();
 const onFinalize = (room: Room) => {
   try {
-    leaderboard.record(room);
+    return leaderboard.record(room);
   } catch (error) {
     console.error('Could not record leaderboard result:', errorMessage(error));
     logEvent('leaderboard_record_failed', { room: room.code });
+    return leaderboardSaveFailed(room);
   }
 };
 const rooms = store.load(courseIndex, { prepareMatch, loadMap, onFinalize, onReplayRound });

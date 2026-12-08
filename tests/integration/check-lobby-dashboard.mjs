@@ -52,7 +52,39 @@ try {
   );
   await waitFor(
     client,
-    'document.querySelector(".bp-dashboard-footer .bp-leaderboard-eligibility")?.dataset.state==="possible"',
+    'document.querySelector(".bp-dashboard-invite-actions .bp-leaderboard-indicator")?.dataset.state==="possible"',
+  );
+  const indicatorLayout = await client.evalJS(
+    '(()=>{const a=document.querySelector(".bp-dashboard-invite-actions");const copy=a.querySelector("button");const icon=a.querySelector(".bp-leaderboard-indicator-trigger");const tooltip=a.querySelector(".bp-leaderboard-indicator-details");const c=copy.getBoundingClientRect(),i=icon.getBoundingClientRect();return {rightOfCopy:i.left>c.right,smallCircle:i.width===i.height&&i.width<=34,tooltipHidden:getComputedStyle(tooltip).visibility==="hidden",footerHasStatus:!!document.querySelector(".bp-dashboard-footer .bp-leaderboard-eligibility")}})()',
+  );
+  assert.deepEqual(indicatorLayout, {
+    rightOfCopy: true,
+    smallCircle: true,
+    tooltipHidden: true,
+    footerHasStatus: false,
+  });
+  const iconCenter = await client.evalJS(
+    '(()=>{const r=document.querySelector(".bp-leaderboard-indicator-trigger").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()',
+  );
+  await client.call('Input.dispatchMouseEvent', { type: 'mouseMoved', ...iconCenter });
+  await waitFor(
+    client,
+    'getComputedStyle(document.querySelector(".bp-leaderboard-indicator-details")).visibility==="visible"',
+  );
+  await client.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
+  await waitFor(
+    client,
+    'getComputedStyle(document.querySelector(".bp-leaderboard-indicator-details")).visibility==="hidden"',
+  );
+  await client.evalJS('document.querySelector(".bp-leaderboard-indicator-trigger").focus()');
+  await waitFor(
+    client,
+    'getComputedStyle(document.querySelector(".bp-leaderboard-indicator-details")).visibility==="visible"',
+  );
+  await client.evalJS('document.querySelector(".bp-leaderboard-indicator-trigger").blur()');
+  await waitFor(
+    client,
+    'getComputedStyle(document.querySelector(".bp-leaderboard-indicator-details")).visibility==="hidden"',
   );
   const desktop = await client.evalJS(
     '(()=>{const panel=document.querySelector(".bp-dashboard");const grid=document.querySelector(".bp-dashboard-grid");return {width:panel.getBoundingClientRect().width,columns:getComputedStyle(grid).gridTemplateColumns.split(" ").length,canvas:document.querySelector("canvas").getBoundingClientRect().width}})()',
@@ -70,12 +102,19 @@ try {
   await state('s.config.courseVoting===true');
   await waitFor(
     client,
-    'document.querySelector(".bp-dashboard-footer .bp-leaderboard-eligibility")?.dataset.state==="ineligible"',
+    'document.querySelector(".bp-dashboard-invite-actions .bp-leaderboard-indicator")?.dataset.state==="ineligible"',
   );
   assert(
     (
-      await client.evalJS('document.querySelector(".bp-leaderboard-eligibility").textContent')
+      await client.evalJS('document.querySelector(".bp-leaderboard-indicator-details").textContent')
     ).includes('voting'),
+  );
+  assert(
+    (
+      await client.evalJS(
+        'document.querySelector(".bp-leaderboard-indicator-trigger svg path").getAttribute("d")',
+      )
+    ).includes('M6 6'),
   );
   await client.evalJS('document.querySelector(\'input[aria-label="Elimination"]\').click()');
   await state('s.config.elimination===false');

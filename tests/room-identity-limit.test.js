@@ -22,6 +22,36 @@ function leaveLobbyGuest(room, name) {
   return identity;
 }
 
+test('a finisher who left after the last hole keeps their identity until scores are saved', () => {
+  const room = new Room('ABCDE', maps);
+  try {
+    const finisher = room.issue('Finisher');
+    const host = room.issue('Host');
+    room.hostUid = host.uid;
+    room.phase = 'hole-results';
+    room.config.holes = 1;
+    room.roundHistory = [
+      {
+        index: 0,
+        id: 'p',
+        title: 'Example',
+        status: 'completed',
+        rows: [{ uid: finisher.uid, status: 'holed', strokes: 2, timeMs: 100 }],
+      },
+    ];
+    // The finisher has deliberately left, so only their issued identity
+    // still identifies the score. New arrivals must not evict it.
+    for (let index = 0; index < 199; index++) {
+      room.issue('Next ' + index);
+    }
+    expect(room.issued.size).toBe(200);
+    expect(room.issued.has(finisher.uid)).toBe(true);
+    expect(room.issued.has(host.uid)).toBe(true);
+  } finally {
+    room.dispose();
+  }
+});
+
 test('a full identity table makes room instead of closing the party', () => {
   const room = new Room('ABCDE', maps);
   try {

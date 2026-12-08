@@ -131,16 +131,32 @@ A score reaches the public leaderboard only when **all** of these hold:
   and a finite, non-negative time.
 
 Custom playlists, voting matches, restarted attempts, skipped or ended rounds,
-timeouts, elimination, and late joiners who missed a hole are therefore all
-ineligible. The gate is a whitelist: an unexpected condition yields no score
-rather than a score with a caveat.
+players who timed out or were eliminated, and late joiners who missed a hole are
+therefore ineligible. A multiplayer elimination match may itself end as soon as
+one player remains, before all configured holes have been played; in that case
+**nobody qualifies**, even the winner. The gate is a whitelist: an unexpected
+condition yields no score rather than a score with a caveat.
 
-The party lobby, live score panel, and round/final results show this decision as a
-server-supplied status. **Eligible before the final result means possible, not
-guaranteed**: each player still needs a valid holed score for every round.
-The status turns ineligible when the match is invalidated or no remaining player
-can qualify. At the end it reports how many player scores qualified, not how
-many existing personal bests were replaced.
+Each player qualifies independently when the match reaches all its holes.
+A completed score is retained if its player leaves during the final results
+countdown: recorded round rows and the player's issued identity outlive the
+active connection, so leaving after finishing cannot erase the score. A player
+who left before completing every hole still cannot qualify.
+
+The lobby shows eligibility as a small check/cross beside the copy-link button,
+with the server-provided explanation on hover or focus. **Eligible before the
+final result means possible, not guaranteed**: each player still needs a valid
+holed score for every hole. The indicator turns ineligible when the match is
+invalidated or no remaining player can qualify.
+
+The completed match screen displays the database's actual outcome beside each
+player: **Posted** when the score was inserted or improved their existing best,
+**Best kept** when their existing record was equal or better, or **Ineligible**
+when their score failed the rules. A failed database write shows **Not saved**,
+not a false success. Team matches and players who left before finalization get
+a small separate per-player list, since a team standings row is not a player's
+leaderboard identity. Between-hole results have no posted indicator: a score can
+only be recorded when the entire match is finalized.
 
 ## What the server cannot enforce
 

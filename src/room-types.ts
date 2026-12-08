@@ -141,7 +141,7 @@ export interface RoomOptions {
   voteRevealMs?: number;
   onIdle?: (room: Room) => void;
   onChange?: (room: Room) => void;
-  onFinalize?: (room: Room) => void;
+  onFinalize?: (room: Room) => LeaderboardResult[] | void;
   onReplayRound?: (id: string, replay: ReplayRound) => boolean;
   prepareMatch?: PrepareMatch | null;
   loadMap?: LoadCourse | null;
@@ -271,8 +271,17 @@ export interface TournamentState {
   finished: boolean;
 }
 
+/** Actual database result for one participant, keyed by the match's player UID. */
+export interface LeaderboardResult {
+  uid: string;
+  name: string;
+  status: 'posted' | 'not-improved' | 'ineligible' | 'error';
+  detail: string;
+}
+
 export interface PartySnapshot {
   t: 'party';
+  leaderboardResults: LeaderboardResult[];
   leaderboardEligibility: {
     status: 'possible' | 'ineligible' | 'qualified';
     detail: string;

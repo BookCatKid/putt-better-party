@@ -1,9 +1,10 @@
 // Lobby-only overlay, rendered above the original procedural preview scene.
 /** The server reports eligibility using the same gate that records leaderboard scores. */
-function BpLeaderboardStatus({ compact = false }) {
+function BpLeaderboardStatus() {
   const eligibility = useBetterPartyState(betterPartyStore, (party) =>
     party.bpInitialSnapshot ? party.leaderboardEligibility : null,
   );
+  const [expanded, setExpanded] = BetterPartyReact.useState(false);
   if (!eligibility) {
     return null;
   }
@@ -15,17 +16,64 @@ function BpLeaderboardStatus({ compact = false }) {
   if (!heading) {
     return null;
   }
-  return BetterPartyReact.createElement(
-    'div',
+  const createElement = BetterPartyReact.createElement;
+  return createElement(
+    'span',
     {
-      className:
-        'bp-leaderboard-eligibility' + (compact ? ' bp-leaderboard-eligibility-compact' : ''),
+      className: 'bp-leaderboard-indicator',
       'data-state': eligibility.status,
-      role: 'status',
+      'data-open': expanded,
     },
     [
-      BetterPartyReact.createElement('strong', { key: 'heading' }, heading),
-      BetterPartyReact.createElement('span', { key: 'detail' }, eligibility.detail),
+      createElement(
+        'button',
+        {
+          key: 'trigger',
+          type: 'button',
+          className: 'bp-leaderboard-indicator-trigger',
+          'aria-label': heading + '. ' + eligibility.detail,
+          'aria-expanded': expanded,
+          'aria-controls': 'bp-leaderboard-indicator-details',
+          onClick: () => setExpanded((open) => !open),
+          onBlur: () => setExpanded(false),
+          onKeyDown: (event) => {
+            if (event.key === 'Escape') {
+              setExpanded(false);
+              event.currentTarget.blur();
+            }
+          },
+        },
+        createElement(
+          'svg',
+          {
+            width: 16,
+            height: 16,
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: 'currentColor',
+            strokeWidth: 2.6,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            'aria-hidden': true,
+          },
+          createElement('path', {
+            d: eligibility.status === 'ineligible' ? 'M6 6l12 12M18 6 6 18' : 'M5 12l4 4L19 6',
+          }),
+        ),
+      ),
+      createElement(
+        'span',
+        {
+          key: 'details',
+          id: 'bp-leaderboard-indicator-details',
+          className: 'bp-leaderboard-indicator-details',
+          role: 'tooltip',
+        },
+        [
+          createElement('strong', { key: 'heading' }, heading),
+          createElement('span', { key: 'detail' }, eligibility.detail),
+        ],
+      ),
     ],
   );
 }
@@ -355,16 +403,20 @@ function BpLobbyDashboard() {
               },
               party.code,
             ),
-            createElement(
-              'button',
-              {
-                type: 'button',
-                className:
-                  'mt-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/85 transition hover:bg-white/20',
-                onClick: copyInvite,
-              },
-              copied ? '✅ Link copied' : '🔗 Copy invite link',
-            ),
+            createElement('div', { className: 'bp-dashboard-invite-actions' }, [
+              createElement(
+                'button',
+                {
+                  key: 'copy',
+                  type: 'button',
+                  className:
+                    'rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/85 transition hover:bg-white/20',
+                  onClick: copyInvite,
+                },
+                copied ? '✅ Link copied' : '🔗 Copy invite link',
+              ),
+              createElement(BpLeaderboardStatus, { key: 'eligibility' }),
+            ]),
             // A live region, always mounted so the announcement is reliable: a
             // region added at the same moment as its text is often not read out.
             createElement(
@@ -424,7 +476,6 @@ function BpLobbyDashboard() {
           ]),
         ]),
         createElement('footer', { className: 'bp-dashboard-footer' }, [
-          createElement(BpLeaderboardStatus, {}),
           createElement(
             'div',
             { className: 'bp-dashboard-summary text-xs text-white/60', role: 'status' },

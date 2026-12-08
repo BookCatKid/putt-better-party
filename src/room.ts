@@ -46,6 +46,7 @@ import type {
   Standing,
   RateBudget,
   MatchSummary,
+  LeaderboardResult,
   TeamSummary,
   TournamentRow,
   TournamentState,
@@ -189,7 +190,7 @@ export class Room {
   } | null = null;
   readonly onIdle: (room: Room) => void;
   readonly onChange: (room: Room) => void;
-  readonly onFinalize: (room: Room) => void;
+  readonly onFinalize: (room: Room) => LeaderboardResult[] | void;
   readonly onReplayRound: RoomOptions['onReplayRound'];
   replayId: string | null = null;
   replayAvailable = false;
@@ -239,6 +240,7 @@ export class Room {
    * grow it without limit.
    */
   matchHistory: MatchSummary[] = [];
+  leaderboardResults: LeaderboardResult[] = [];
   /**
    * Tournament progress, kept across matches and rematches.
    *
@@ -334,13 +336,25 @@ export class Room {
    * and anyone still in `players`, because a disconnected player mid-match is kept
    * precisely so they can reconnect and reclaim their score.
    *
-   * Everything else is a player who joined and left the lobby. Their credential
-   * would have restored their old name and hue, so forgetting it is a small loss
-   * rather than a broken return: they can join again as a new identity.
+   * Also keep a departed player's credential while their completed score is
+   * awaiting finalization. Other dormant identities can be discarded: they can
+   * join again as a new identity without losing a pending leaderboard result.
    */
   private evictDormantIdentity(): void {
     for (const uid of this.issued.keys()) {
       if (uid === this.hostUid || this.players.has(uid)) {
+        continue;
+      }
+      // A finisher can leave during the last results screen before the score
+      // is written. Keep their identity until finalization, even when new
+      // arrivals push the room against its credential limit.
+      if (
+        this.phase === 'hole-results' &&
+        this.roundHistory.length === this.config.holes &&
+        this.roundHistory.every((round) =>
+          round.rows.some((score) => score.uid === uid && score.status === 'holed'),
+        )
+      ) {
         continue;
       }
       this.issued.delete(uid);
@@ -452,6 +466,7 @@ export class Room {
     return {
       t: 'party',
       leaderboardEligibility: leaderboardEligibility(this),
+      leaderboardResults: this.leaderboardResults,
       pausedAt: this.pausedAt,
       playlistRevision: this.playlistRevision,
       recordEligible: this.recordEligible,
@@ -1373,6 +1388,7 @@ export class Room {
     this.startPrepared();
   }
   startPrepared() {
+    this.leaderboardResults = [];
     this.pausedAt = null;
     this.playlistRevision++;
     this.recordEligible =
@@ -2476,13 +2492,16 @@ export class Room {
     });
   }
   finalize() {
+    if (this.phase === 'final' && this.matchHistory[0]?.matchId === this.matchId) {
+      return;
+    }
     clearTimeout(this.timer);
     this.loadingNext = false;
     this.vote = null;
     this.voteCourses = [];
     this.phase = 'final';
     this.pausedAt = null;
-    this.onFinalize(this);
+    this.leaderboardResults = this.onFinalize(this) ?? [];
     // Recorded before the snapshot is broadcast, so the history the clients receive
     // already contains the match that just ended.
     const standings = this.standings();
@@ -2689,6 +2708,7 @@ export class Room {
     this.voteCourses = [];
     this.recoveryNotice = false;
     this.roundHistory = [];
+    this.leaderboardResults = [];
     this.replayCapture = null;
     this.replayId = null;
     this.replayAvailable = false;
