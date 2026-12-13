@@ -288,6 +288,25 @@ def game_patch(s):
         "pointer-events-none absolute right-3 top-3 z-10 w-56 rounded-2xl bg-black/60 p-3",
         "pointer-events-none absolute right-3 z-10 w-56 rounded-2xl bg-black/60 p-3 bp-party-status",
     )
+    # Preserve the original ranked rows but collapse them on narrow/short
+    # viewports. Never hide the round number, timer or alive/holed summary.
+    # The exact row fragment is from the December 12 original ht() component.
+    rows = (
+        "(0,$.jsx)(`ul`,{className:`flex flex-col gap-1`,children:d.map(e=>(0,$.jsx)(mt,{row:e,isSelf:e.uid===o},e.uid))}),"
+        "p&&(0,$.jsxs)($.Fragment,{children:[(0,$.jsx)(`div`,{className:`my-1 border-t border-white/10`}),"
+        "(0,$.jsx)(`ul`,{className:`flex flex-col gap-1`,children:(0,$.jsx)(mt,{row:p,isSelf:!0})})]})"
+    )
+    start = s.index("function ht(")
+    end = s.index("function ", start + 10)
+    hud = s[start:end]
+    hud = replace_once(
+        hud,
+        rows,
+        "(0,$.jsx)(BpMobileStandings,{count:u.length,children:(0,$.jsxs)($.Fragment,{children:["
+        + rows
+        + "]})})",
+    )
+    s = s[:start] + hud + s[end:]
     s = replace_once(
         s,
         '(0,$.jsx)(a,{to:`/`,"aria-label":`Back to home`,className:`pointer-events-auto shrink-0 rounded-xl bg-black/50 p-2 text-white transition hover:bg-black/70`',
@@ -485,6 +504,7 @@ def game_patch(s):
         "background:e.ball?.color??`hsl(${e.hue} 75% 62%)`",
         6,
     )
+    s += "\n" + (root / "scripts/mobile-standings.js").read_text()
     return s
 
 
@@ -626,6 +646,7 @@ else:
             "bp-ghost-color.js",
             "lobby.js",
             "match-details.js",
+            "mobile-standings.js",
             "host-menu.js",
             "player-management.js",
             "better-party.css",

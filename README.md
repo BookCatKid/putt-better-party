@@ -23,9 +23,10 @@ own.
 - Play public community courses with friends using the original game engine.
 - Build, reorder and save custom playlists without a nine-hole cap.
 - Randomize courses without repeats, optionally excluding previously featured dailies.
-- Configure round duration, elimination, maximum players and room admission.
+- Configure round duration, elimination, teams, tournaments, course voting and room admission.
 - Manage matches with host controls: extend time, skip, restart and end rounds.
-- Review per-hole scorecards and final standings.
+- Review per-hole scorecards and final standings, with compact mobile standings.
+- Share party replays, export results, and track completed matches.
 - Rejoin with the same identity and recover room settings after service restarts.
 
 ## Screenshots
@@ -34,14 +35,22 @@ Captured from this service with the real prepared client, a real public catalog 
 real players joined over the protocol. Re-capture them after an intentional UI
 change with `bun run capture:screenshots` (see [development](docs/development.md)).
 
-|                                                            |                                            |
-| ---------------------------------------------------------- | ------------------------------------------ |
-| ![Home screen](docs/screenshots/home.png)                  | ![Party lobby](docs/screenshots/lobby.png) |
-| The home screen                                            | Party lobby with join code and settings    |
-| ![Playlist editor](docs/screenshots/playlist.png)          | ![In game](docs/screenshots/in-game.png)   |
-| Playlist editor over the live catalog                      | A round in progress                        |
-| ![In game on a phone](docs/screenshots/in-game-mobile.png) |                                            |
-| The same round at 390px wide                               |                                            |
+|                                                   |                                            |
+| ------------------------------------------------- | ------------------------------------------ |
+| ![Home screen](docs/screenshots/home.png)         | ![Party lobby](docs/screenshots/lobby.png) |
+| Create or join a party                            | Host lobby with player and match settings  |
+| ![Playlist editor](docs/screenshots/playlist.png) | ![In game](docs/screenshots/in-game.png)   |
+| Curate community-hole playlists                   | Multiplayer round in progress              |
+
+**On phones** — the lobby and playlist remain scrollable while their actions
+stay accessible, and the in-game standings can be expanded without covering
+the whole course.
+
+<p align="center">
+  <img src="docs/screenshots/lobby-mobile.png" alt="Mobile party lobby" width="230">
+  <img src="docs/screenshots/playlist-mobile.png" alt="Mobile playlist editor" width="230">
+  <img src="docs/screenshots/in-game-mobile.png" alt="Mobile round with compact standings" width="230">
+</p>
 
 ## Getting started
 

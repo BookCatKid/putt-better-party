@@ -317,6 +317,10 @@ try {
   await joinGuest(code, 'Alan', { key: 'ball-lemon' });
   await waitFor(client, 'document.querySelectorAll(".bp-dashboard-player-list > li").length===4');
   await shoot('lobby.png');
+  // Preserve an unredacted view of how the lobby stacks its controls on phones.
+  await viewport(390, 844);
+  await shoot('lobby-mobile.png');
+  await viewport(1280, 800, false);
 
   /* Build a playlist from real public courses. */
   const catalog = await fetch(base + '/api/catalog?sort=top').then((response) => response.json());
@@ -349,9 +353,26 @@ try {
       JSON.stringify(chosen) +
       '})})()',
   );
+  await waitFor(
+    client,
+    '(async()=>{const s=' +
+      runtime +
+      '.E.state;return s.config.mapSource==="picked"&&s.config.selectedHoleIds?.length===' +
+      String(chosen.length) +
+      '})()',
+    45000,
+  );
+  await waitFor(
+    client,
+    '[...document.querySelectorAll("button")].some(b=>b.textContent==="Edit playlist")',
+    25000,
+  );
   await click('Edit playlist');
   await waitFor(client, 'document.querySelectorAll(".bp-catalog-scroll li").length>0', 45000);
   await shoot('playlist.png');
+  await viewport(390, 844);
+  await shoot('playlist-mobile.png');
+  await viewport(1280, 800, false);
   await click('Done');
   // The picker covers the lobby, so the next shot is only the intended screen
   // once it is gone.

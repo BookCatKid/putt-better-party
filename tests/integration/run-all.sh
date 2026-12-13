@@ -21,7 +21,8 @@
 
 set -u
 cd "$(dirname "$0")/../.." || exit 1
-# shellcheck source=tests/integration/browser-env.sh
+# The helper is tested when the browser test runner runs.
+# shellcheck disable=SC1091
 . tests/integration/browser-env.sh
 
 PORT="${BP_TEST_PORT:-8799}"
@@ -85,7 +86,9 @@ fi
 # service keeps production timing so the other checks see realistic rooms. The
 # soak is run on purpose against a purpose-started service — see
 # docs/development.md.
-skips="cdp.mjs playlist-editor.mjs profile-load.mjs visual-regression.mjs check-voting.mjs"
+# Documentation capture writes tracked README images and is not a regression check.
+# Run it explicitly after reviewing layout changes, not during the test suite.
+skips="cdp.mjs playlist-editor.mjs profile-load.mjs visual-regression.mjs check-voting.mjs capture-screenshots.mjs"
 skips="$skips check-soak.mjs"
 if [[ -z "${BP_ADMIN_PASSWORD_HASH:-}" || -z "${BP_TEST_ADMIN_PASSWORD:-}" ]]; then
   skips="$skips check-admin.mjs"
@@ -120,6 +123,8 @@ for script in tests/integration/*.mjs; do
   if [[ -n "$browser" ]]; then
     cleanup_browser
     browser=
+    # Used by cleanup_browser in browser-env.sh.
+    # shellcheck disable=SC2034
     profile=
   fi
   BROWSER_LOG="$logdir/$name.browser.log" launch_browser || {

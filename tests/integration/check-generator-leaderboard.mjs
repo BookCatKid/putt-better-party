@@ -139,7 +139,9 @@ try {
   await expectSnapshot((frame) => frame.phase === 'final');
   const result = await fetch(base + '/api/leaderboard?holes=1').then((response) => response.json());
   assert.equal(result.rows.find((score) => score.name === 'Leaderboard probe').strokes, 7);
-  await client.call('Page.navigate', { url: base + '/leaderboard' });
+  // Page.navigate waits for the old WebGL document to unload, which can hang
+  // under headless Chrome after generation; a regular navigation is sufficient.
+  await client.evalJS('location.assign("/leaderboard")');
   await waitFor(client, '!!document.querySelector(\'button[aria-label="1 hole"]\')');
   await client.evalJS('document.querySelector(\'button[aria-label="1 hole"]\').click()');
   await waitFor(

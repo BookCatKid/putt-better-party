@@ -67,6 +67,16 @@ try {
   await click('Start party');
   await expect('s.phase==="playing"&&s.mapReady');
   await waitFor(client, '!!document.querySelector(".bp-party-status ul li .truncate")');
+  // The ordinary headless window can be shorter than the compact-HUD
+  // breakpoint. Measure the intrinsic desktop scoreboard at a real desktop
+  // viewport, and exercise the collapsed layout separately at phone widths.
+  await client.call('Emulation.setDeviceMetricsOverride', {
+    width: 1280,
+    height: 800,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await waitFor(client, 'innerWidth===1280&&innerHeight===800');
   const originalPlayerName = await client.evalJS(
     '(async()=> (await import("/assets/runtime-B1o-3aWy.js")).E.state.board.standings[0].name)()',
   );
@@ -105,7 +115,12 @@ try {
   await waitFor(client, 'innerWidth===320');
   const narrow = await measureLeaderboard();
   assert(narrow.width <= 305, 'The HUD must fit within a narrow viewport');
-  await client.call('Emulation.clearDeviceMetricsOverride');
+  await client.call('Emulation.setDeviceMetricsOverride', {
+    width: 1280,
+    height: 800,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
   await client.evalJS(
     '(async()=>{const store=(await import("/assets/runtime-B1o-3aWy.js")).E;store.setState(s=>({...s,board:{...s.board,standings:s.board.standings.map((row,i)=>i===0?{...row,name:' +
       JSON.stringify(originalPlayerName) +

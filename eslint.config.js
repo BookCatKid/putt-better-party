@@ -114,6 +114,7 @@ export default [
       'scripts/picker-catalog.js',
       'scripts/picker-generator.js',
       'scripts/match-details.js',
+      'scripts/mobile-standings.js',
       'scripts/host-menu.js',
       'scripts/player-management.js',
       'scripts/lobby.js',

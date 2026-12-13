@@ -168,11 +168,17 @@ export async function waitFor(client, expression, timeout = 30000) {
  */
 export async function clickButton(client, label, { selector = 'button' } = {}) {
   const found = await client.evalJS(
-    `(()=>{const b=[...document.querySelectorAll(${JSON.stringify(
-      selector,
-    )})].find(b=>b.textContent===${JSON.stringify(label)}||b.getAttribute("aria-label")===${JSON.stringify(
-      label,
-    )});if(!b||b.disabled)return null;b.scrollIntoView({block:"nearest"});const r=b.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:b.contains(document.elementFromPoint(x,y))}})()`,
+    `(()=>{const matches=[...document.querySelectorAll(${JSON.stringify(selector)})]
+      .filter(b=>b.textContent===${JSON.stringify(label)}||b.getAttribute("aria-label")===${JSON.stringify(label)});
+      for(const button of matches){
+        if(button.disabled||!button.getClientRects().length)continue;
+        button.scrollIntoView({block:"nearest"});
+        const bounds=button.getBoundingClientRect();
+        const x=bounds.x+bounds.width/2,y=bounds.y+bounds.height/2;
+        if(button.contains(document.elementFromPoint(x,y)))return {x,y,hit:true};
+      }
+      return {hit:false,matches:matches.length};
+    })()`,
   );
   if (!found?.hit) {
     throw Error('Not pointer-clickable: ' + label + ' ' + JSON.stringify(found));

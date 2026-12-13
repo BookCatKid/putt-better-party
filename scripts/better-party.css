@@ -32,6 +32,49 @@
   width: max-content;
   max-width: min(28rem, calc(100vw - 32px));
 }
+/* The December client lists up to ten players plus the local player. On
+   phones/short displays those rows cover the actual green. Keep the hole,
+   clock and alive/holed status visible; collapse only the ranked rows. */
+.bp-standings-toggle {
+  display: none;
+}
+@media (max-width: 680px), (max-height: 480px) {
+  .bp-standings-toggle {
+    display: flex;
+    width: 100%;
+    min-height: 40px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 5px;
+    padding: 6px 2px 0;
+    border-top: 1px solid #ffffff28;
+    color: #ffffffd9;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    pointer-events: auto;
+    cursor: pointer;
+    text-align: left;
+  }
+  .bp-standings-toggle:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .bp-standings-content {
+    display: none;
+  }
+  .bp-standings-content[data-open='true'] {
+    display: block;
+    width: auto;
+    max-height: min(36dvh, 240px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-top: 5px;
+    pointer-events: auto;
+  }
+}
 .bp-toolbar {
   position: relative;
   z-index: 12;
