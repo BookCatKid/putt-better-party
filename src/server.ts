@@ -38,8 +38,9 @@ const store = new RoomStore(
   process.env.BP_DB || path.resolve(import.meta.dir, '../state/rooms.sqlite'),
 );
 // Test-only fault injection: browser regressions set BP_TEST_FAIL_MAP_FETCH_CALL
-// to a comma list of lazy course-load call numbers that must fail. The room's
-// loadNext is the only caller, so call 1 is exactly the first next-course load.
+// to a comma list of next-course fetch call numbers that must fail. The room's
+// prefetchNext() uses call 1 during play. If that fails, the first boundary
+// load is call 2. Both must fail to test an error visible to the host.
 const failingMapFetchCalls = new Set(
   (process.env.BP_TEST_FAIL_MAP_FETCH_CALL ?? '')
     .split(',')
