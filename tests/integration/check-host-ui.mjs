@@ -66,6 +66,51 @@ try {
   await closePlaylistEditor(client);
   await click('Start party');
   await expect('s.phase==="playing"&&s.mapReady');
+  await waitFor(client, '!!document.querySelector(".bp-party-status ul li .truncate")');
+  const originalPlayerName = await client.evalJS(
+    '(async()=> (await import("/assets/runtime-DL2fiDAQ.js")).E.state.board.standings[0].name)()',
+  );
+  const measureLeaderboard = () =>
+    client.evalJS(
+      '(()=>{const hud=document.querySelector(".bp-party-status");const name=hud.querySelector("ul li .truncate");return {width:hud.getBoundingClientRect().width,maxWidth:parseFloat(getComputedStyle(hud).maxWidth),clipped:name.scrollWidth>name.clientWidth+1}})()',
+    );
+  const compact = await measureLeaderboard();
+  await client.evalJS(
+    '(async()=>{const store=(await import("/assets/runtime-DL2fiDAQ.js")).E;store.setState(s=>({...s,board:{...s.board,standings:s.board.standings.map((row,i)=>i===0?{...row,name:"A moderately long tournament player"}:row)}}))})()',
+  );
+  await waitFor(
+    client,
+    'document.querySelector(".bp-party-status ul li .truncate")?.textContent.includes("moderately long")',
+  );
+  const expanded = await measureLeaderboard();
+  assert(expanded.width > compact.width + 30, 'The HUD should grow for longer names');
+  assert(!expanded.clipped, 'The HUD should not truncate names below its maximum width');
+  assert(expanded.width <= 449, 'The HUD should stop growing at twice its original width');
+  await client.evalJS(
+    '(async()=>{const store=(await import("/assets/runtime-DL2fiDAQ.js")).E;store.setState(s=>({...s,board:{...s.board,standings:s.board.standings.map((row,i)=>i===0?{...row,name:"An extraordinarily long tournament display name that exceeds the maximum panel width"}:row)}}))})()',
+  );
+  await waitFor(
+    client,
+    'document.querySelector(".bp-party-status ul li .truncate")?.textContent.includes("extraordinarily long")',
+  );
+  const capped = await measureLeaderboard();
+  assert(capped.width >= 440 && capped.width <= 449, 'The HUD should cap at 28rem');
+  assert(capped.clipped, 'Names longer than the allowed width should still truncate');
+  await client.call('Emulation.setDeviceMetricsOverride', {
+    width: 320,
+    height: 720,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await waitFor(client, 'innerWidth===320');
+  const narrow = await measureLeaderboard();
+  assert(narrow.width <= 305, 'The HUD must fit within a narrow viewport');
+  await client.call('Emulation.clearDeviceMetricsOverride');
+  await client.evalJS(
+    '(async()=>{const store=(await import("/assets/runtime-DL2fiDAQ.js")).E;store.setState(s=>({...s,board:{...s.board,standings:s.board.standings.map((row,i)=>i===0?{...row,name:' +
+      JSON.stringify(originalPlayerName) +
+      '}:row)}}))})()',
+  );
   assert.equal(
     await client.evalJS(
       'document.querySelectorAll(".bp-leaderboard-eligibility, .bp-leaderboard-indicator").length',

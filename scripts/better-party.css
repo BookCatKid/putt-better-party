@@ -24,9 +24,13 @@
   color: rgb(252 165 165 / 85%);
 }
 
+/* The pinned client fixes the in-game standings at w-56 (14rem).
+   Fit the longest row instead, only truncating if the HUD reaches 2x that width. */
 .bp-party-status {
   top: 72px;
   right: 16px;
+  width: max-content;
+  max-width: min(28rem, calc(100vw - 32px));
 }
 .bp-toolbar {
   position: relative;
@@ -174,7 +178,7 @@
   .bp-party-status {
     top: 68px;
     right: 8px;
-    width: 190px;
+    max-width: min(28rem, calc(100vw - 16px));
   }
   .bp-toolbar {
     gap: 4px;
