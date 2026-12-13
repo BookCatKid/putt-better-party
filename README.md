@@ -42,14 +42,15 @@ change with `bun run capture:screenshots` (see [development](docs/development.md
 | ![Playlist editor](docs/screenshots/playlist.png) | ![In game](docs/screenshots/in-game.png)   |
 | Curate community-hole playlists                   | Multiplayer round in progress              |
 
-**On phones** — the lobby and playlist remain scrollable while their actions
-stay accessible, and the in-game standings can be expanded without covering
-the whole course.
+**On phones** — the lobby uses a compact bottom sheet with Courses, Players,
+Rules and Settings sections. The playlist editor separates browsing from the
+selected course list, and the in-game standings expand only when needed.
 
 <p align="center">
-  <img src="docs/screenshots/lobby-mobile.png" alt="Mobile party lobby" width="230">
-  <img src="docs/screenshots/playlist-mobile.png" alt="Mobile playlist editor" width="230">
-  <img src="docs/screenshots/in-game-mobile.png" alt="Mobile round with compact standings" width="230">
+  <img src="docs/screenshots/lobby-mobile.png" alt="Compact mobile party lobby" width="215">
+  <img src="docs/screenshots/browse-mobile.png" alt="Mobile course browser" width="215">
+  <img src="docs/screenshots/playlist-mobile.png" alt="Mobile selected playlist controls" width="215">
+  <img src="docs/screenshots/in-game-mobile.png" alt="Mobile round with compact standings" width="215">
 </p>
 
 ## Getting started

@@ -371,6 +371,14 @@ try {
   await waitFor(client, 'document.querySelectorAll(".bp-catalog-scroll li").length>0', 45000);
   await shoot('playlist.png');
   await viewport(390, 844);
+  await shoot('browse-mobile.png');
+  await client.evalJS(
+    'document.querySelector(".bp-picker-mobile-nav button:nth-child(2)").click()',
+  );
+  await waitFor(
+    client,
+    'document.querySelector(".bp-playlist-dialog")?.dataset.mobilePane==="playlist"',
+  );
   await shoot('playlist-mobile.png');
   await viewport(1280, 800, false);
   await click('Done');

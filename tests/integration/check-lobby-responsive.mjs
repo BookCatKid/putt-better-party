@@ -266,6 +266,15 @@ try {
   assert(statsPanel.completions.startsWith('⛳ '), JSON.stringify(statsPanel));
   assert(/^—$|^\d+\.\d$/.test(statsPanel.strokes), JSON.stringify(statsPanel));
   assert.equal(statsPanel.expanded, 'true');
+  // On phones the selected playlist has its own visible pane. Switch to it
+  // before exercising its actual touch targets and keyboard reordering.
+  await client.evalJS(
+    'document.querySelector(".bp-picker-mobile-nav button:nth-child(2)").click()',
+  );
+  await waitFor(
+    client,
+    'document.querySelector(".bp-playlist-dialog")?.dataset.mobilePane==="playlist"',
+  );
   const targets = await client.evalJS(
     '[...document.querySelectorAll(".bp-playlist-actions button")].map(b=>{const r=b.getBoundingClientRect();return r.width>=24&&r.height>=24&&b.tagName==="BUTTON"})',
   );

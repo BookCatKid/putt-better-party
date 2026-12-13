@@ -120,6 +120,10 @@ try {
     await joinGuest(index);
   }
   await state('s.roster.length===13');
+  const lobbyHudHidden = await client.evalJS(
+    '[...document.querySelectorAll("[data-overview-hud=top], [data-overview-hud=bottom]")].every(el=>getComputedStyle(el).visibility==="hidden")',
+  );
+  assert(lobbyHudHidden, 'Original game stroke/par HUD must not appear in the party lobby');
 
   for (const [width, height, file] of [
     [320, 568, 'lobby-320.png'],
@@ -129,11 +133,36 @@ try {
     const layout = await record('lobby', width, height, file);
     assert(layout.panel && layout.panel.w <= width + 1 && layout.panel.h <= height + 1);
     assert(
+      Math.abs(layout.panel.y + layout.panel.h - height) <= 1,
+      'Mobile lobby should form a bottom sheet rather than float in empty space',
+    );
+    assert(
       layout.actions.every((action) => action.fit),
       'Lobby action inaccessible at ' + width,
     );
   }
 
+  await view(390, 844);
+  for (const [index, panel] of [
+    [1, '.bp-dashboard-players'],
+    [2, '.bp-dashboard-rules'],
+    [3, '.bp-dashboard-settings'],
+    [0, '.bp-dashboard-courses'],
+  ]) {
+    await client.evalJS(
+      'document.querySelectorAll(".bp-dashboard-mobile-nav button")[' + index + '].click()',
+    );
+    await waitFor(
+      client,
+      'document.querySelector(' + JSON.stringify(panel) + ')?.dataset.mobileActive==="true"',
+    );
+    assert(
+      await client.evalJS(
+        'getComputedStyle(document.querySelector(' + JSON.stringify(panel) + ')).display!=="none"',
+      ),
+      'Lobby panel must be visible when selected: ' + panel,
+    );
+  }
   await view(390, 844);
   await client.evalJS(
     '(()=>{const el=document.querySelector("select[aria-label=\'Party map selection\']");el.value="picked";el.dispatchEvent(new Event("change",{bubbles:true}))})()',

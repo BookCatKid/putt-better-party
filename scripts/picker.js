@@ -24,6 +24,7 @@ function lobbyUnchanged(code) {
 
 function CommunityCoursePicker({ config, holeSettings }) {
   const [pickerOpen, setPickerOpen] = BetterPartyReact.useState(false);
+  const [mobilePane, setMobilePane] = BetterPartyReact.useState('browse');
   const dialog = BetterPartyReact.useRef(null);
   const [genMaximum, setGenMaximum] = BetterPartyReact.useState('');
   const [search, setSearch] = BetterPartyReact.useState('');
@@ -664,6 +665,7 @@ function CommunityCoursePicker({ config, holeSettings }) {
           ref: dialog,
           className: 'bp-playlist-dialog rounded-3xl bg-[#11272b] shadow-2xl',
           'aria-labelledby': 'bp-playlist-title',
+          'data-mobile-pane': mobilePane,
           onCancel: (event) => {
             event.preventDefault();
             if (!busy && !preparing) {
@@ -683,6 +685,25 @@ function CommunityCoursePicker({ config, holeSettings }) {
               () => setPickerOpen(false),
               busy || preparing,
               'rounded-full bg-emerald-500 px-5 py-2 text-sm font-bold text-emerald-950 hover:bg-emerald-400 disabled:opacity-40',
+            ),
+            createElement(
+              'nav',
+              { className: 'bp-picker-mobile-nav', 'aria-label': 'Playlist editor sections' },
+              [
+                ['browse', 'Browse courses'],
+                ['playlist', 'Playlist (' + picked.length + ')'],
+              ].map(([pane, label]) =>
+                createElement(
+                  'button',
+                  {
+                    key: pane,
+                    type: 'button',
+                    'aria-pressed': mobilePane === pane,
+                    onClick: () => setMobilePane(pane),
+                  },
+                  label,
+                ),
+              ),
             ),
           ]),
           createElement('section', { className: 'bp-community' }, [

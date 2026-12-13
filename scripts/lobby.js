@@ -148,6 +148,7 @@ function BpMatchHistory({ history }) {
 
 function BpLobbyDashboard() {
   const party = useBetterPartyState(betterPartyStore, (state) => state);
+  const [mobileSection, setMobileSection] = BetterPartyReact.useState('courses');
   const [copied, setCopied] = BetterPartyReact.useState(false);
   const [copyError, setCopyError] = BetterPartyReact.useState(false);
   const copyReset = BetterPartyReact.useRef(null);
@@ -213,9 +214,13 @@ function BpLobbyDashboard() {
   }
 
   function panel(title, children, extra, className = '') {
+    const section = className.replace('bp-dashboard-', '');
     return createElement(
       'section',
-      { className: 'bp-dashboard-panel rounded-xl bg-white/5 p-3 text-left ' + className },
+      {
+        className: 'bp-dashboard-panel rounded-xl bg-white/5 p-3 text-left ' + className,
+        'data-mobile-active': section === mobileSection,
+      },
       [
         createElement('div', { className: 'bp-dashboard-heading' }, [
           createElement('h3', { className: 'text-xs font-semibold text-white/70' }, title),
@@ -440,6 +445,32 @@ function BpLobbyDashboard() {
               }),
           ]),
         ]),
+        createElement(
+          'nav',
+          { className: 'bp-dashboard-mobile-nav', 'aria-label': 'Lobby sections' },
+          [
+            ['courses', 'Courses'],
+            ['players', 'Players ' + party.roster.length],
+            ['rules', 'Rules'],
+            ['settings', 'Settings'],
+            ...(party.tournament ? [['tournament', 'Tournament']] : []),
+            ...(history.length ? [['history', 'History']] : []),
+          ].map(([section, label]) =>
+            createElement(
+              'button',
+              {
+                key: section,
+                type: 'button',
+                'aria-pressed': mobileSection === section,
+                onClick: () => {
+                  setMobileSection(section);
+                  document.querySelector('.bp-dashboard-body')?.scrollTo(0, 0);
+                },
+              },
+              label,
+            ),
+          ),
+        ),
         createElement('div', { className: 'bp-dashboard-body' }, [
           createElement(BpRecoveryNotice, {}),
           !host && createElement(BpGuestStarting, {}),

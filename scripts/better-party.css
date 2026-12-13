@@ -2245,3 +2245,382 @@ body:has(.bp-management-dialog[open]) .bp-management-notices:not(.bp-dialog-noti
   background: #ffffff18;
   cursor: pointer;
 }
+
+/* The original client keeps its practice-preview HUD mounted in the lobby.
+   That is why "0 / par 14" appeared before anyone had played. Keep its WebGL
+   course preview, but hide the unrelated gameplay top/bottom strips. */
+body:has(.bp-dashboard-overlay) [data-overview-hud='top'],
+body:has(.bp-dashboard-overlay) [data-overview-hud='bottom'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.bp-dashboard-mobile-nav,
+.bp-picker-mobile-nav {
+  display: none;
+}
+
+/* Phone layout is an actual one-panel workspace, not four full settings
+   sections stacked behind a tiny scrollport. Nothing gets deleted: the nav
+   selects an existing panel; the footer always stays reachable. */
+@media (max-width: 680px) {
+  .bp-dashboard-overlay {
+    background: rgb(6 21 24 / 92%);
+  }
+  .bp-dashboard {
+    width: calc(100% - 12px);
+    max-height: calc(100dvh - 12px);
+    border-radius: 18px;
+    padding: 12px;
+  }
+  .bp-dashboard-header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .bp-dashboard-header > p:first-child {
+    display: none;
+  }
+  .bp-dashboard-header h2 {
+    margin: 0;
+    font-size: 17px;
+    text-align: left;
+  }
+  .bp-dashboard-invite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .bp-dashboard-invite > p:first-child {
+    display: none;
+  }
+  .bp-dashboard .bp-dashboard-code {
+    font-size: 24px;
+    line-height: 1.4;
+    letter-spacing: 0.13em;
+  }
+  .bp-dashboard-invite-actions {
+    margin: 0;
+    gap: 5px;
+  }
+  .bp-dashboard-invite-actions > button:first-child {
+    min-height: 36px;
+    padding: 7px 10px;
+  }
+  .bp-dashboard-invite > p[role='status'] {
+    flex: 0 0 100%;
+    margin: 0;
+  }
+  .bp-dashboard-invite > p[role='status']:empty {
+    display: none;
+  }
+  .bp-dashboard-mobile-nav {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    padding: 3px 0 9px;
+    scrollbar-width: thin;
+  }
+  .bp-dashboard-mobile-nav button {
+    flex: 1 0 auto;
+    min-width: 0;
+    min-height: 39px;
+    padding: 7px 8px;
+    border-radius: 9px;
+    color: rgb(255 255 255 / 65%);
+    background: rgb(255 255 255 / 6%);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .bp-dashboard-mobile-nav button[aria-pressed='true'] {
+    color: #052e22;
+    background: #34d399;
+  }
+  .bp-dashboard-mobile-nav button:focus-visible,
+  .bp-picker-mobile-nav button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .bp-dashboard-grid {
+    gap: 0;
+  }
+  .bp-dashboard-grid > .bp-dashboard-panel[data-mobile-active='false'] {
+    display: none;
+  }
+  .bp-dashboard-panel {
+    padding: 12px;
+  }
+  .bp-dashboard-heading {
+    margin-bottom: 8px;
+  }
+  .bp-dashboard-player-list {
+    max-height: min(45dvh, 365px);
+  }
+  .bp-dashboard-footer {
+    margin-top: 9px;
+    gap: 7px;
+  }
+  .bp-dashboard-action {
+    min-height: 44px;
+    padding: 9px 10px;
+  }
+  .bp-dashboard > a:last-child {
+    margin-top: 8px;
+    padding: 3px;
+  }
+
+  /* Full-height picker with two explicit panes. The selected course list is
+     never left barely visible below enormous gallery cards. */
+  .bp-playlist-dialog {
+    width: calc(100vw - 12px);
+    height: calc(100dvh - 12px);
+    max-height: calc(100dvh - 12px);
+    border-radius: 18px;
+  }
+  .bp-playlist-dialog-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 10px 12px;
+  }
+  .bp-playlist-dialog-header h2 {
+    font-size: 18px;
+  }
+  .bp-playlist-dialog-header > button {
+    min-height: 40px;
+  }
+  .bp-picker-mobile-nav {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 7%);
+  }
+  .bp-picker-mobile-nav button {
+    min-height: 40px;
+    border-radius: 8px;
+    padding: 7px 5px;
+    color: rgb(255 255 255 / 70%);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .bp-picker-mobile-nav button[aria-pressed='true'] {
+    background: #34d399;
+    color: #062e23;
+  }
+  .bp-playlist-dialog .bp-community {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 10px 12px;
+  }
+  .bp-playlist-dialog .bp-community > .mb-4 {
+    flex-shrink: 0;
+    margin-bottom: 8px;
+    gap: 6px;
+  }
+  .bp-playlist-dialog .bp-community > .mb-4 button,
+  .bp-playlist-dialog .bp-community > .mb-4 select {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .bp-playlist-dialog .bp-community > .mb-4 input[aria-label='Find party holes'] {
+    flex: 1 0 100%;
+    width: 100%;
+    margin: 0;
+  }
+  .bp-playlist-dialog .bp-community > button {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .bp-playlist-dialog .bp-catalog-layout {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    margin-top: 0;
+    gap: 0;
+  }
+  .bp-playlist-dialog .bp-catalog-scroll {
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 2px;
+    overscroll-behavior: contain;
+  }
+  .bp-playlist-dialog .bp-catalog-scroll > ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .bp-playlist-dialog .bp-catalog-scroll > ul > li {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding: 9px;
+    border-radius: 12px;
+  }
+  .bp-playlist-dialog .bp-catalog-scroll > ul > li > a:first-child {
+    min-width: 0;
+  }
+  .bp-playlist-dialog .bp-catalog-scroll > ul > li > a:first-child img,
+  .bp-playlist-dialog .bp-catalog-scroll > ul > li > a:first-child .bp-thumb-fallback {
+    width: 90px;
+    height: 88px;
+    aspect-ratio: auto;
+    border-radius: 7px;
+    object-fit: cover;
+  }
+  .bp-playlist-dialog .bp-catalog-scroll > ul > li > div {
+    min-width: 0;
+    padding: 0;
+  }
+  .bp-playlist-dialog .bp-catalog-scroll > ul > li > div a {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+  .bp-playlist-dialog .bp-catalog-scroll > ul > li > div > .mt-3 {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .bp-playlist-dialog .bp-catalog-scroll > ul > li > div > .mt-3 button {
+    min-height: 34px;
+    padding: 7px 9px;
+  }
+  .bp-playlist-dialog[data-mobile-pane='browse'] .bp-playlist-sidebar {
+    display: none;
+  }
+  .bp-playlist-dialog[data-mobile-pane='playlist'] .bp-community > :not(.bp-catalog-layout) {
+    display: none;
+  }
+  .bp-playlist-dialog[data-mobile-pane='playlist'] .bp-catalog-scroll {
+    display: none;
+  }
+  .bp-playlist-dialog[data-mobile-pane='playlist'] .bp-playlist-sidebar {
+    display: block;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 3px 1px;
+    background: transparent;
+  }
+  .bp-playlist-dialog[data-mobile-pane='playlist'] .bp-playlist-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* The original HUD contains a second (redundant) alive/holed line. Keep it
+     available when the standings are expanded, not in the compact overlay. */
+  .bp-party-status {
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+  .bp-party-status > div:first-child {
+    margin-bottom: 0;
+  }
+  .bp-party-status > p {
+    display: none;
+  }
+  .bp-party-status:has(.bp-standings-content[data-open='true']) > p {
+    display: block;
+  }
+  .bp-standings-toggle {
+    min-height: 34px;
+    margin-top: 3px;
+    padding-top: 4px;
+  }
+}
+
+/* On phones the lobby is a bottom sheet over the actual course preview,
+   not a centered desktop dialog or an empty full-screen settings page. */
+@media (max-width: 680px) {
+  .bp-dashboard-overlay {
+    align-items: flex-end;
+    padding: 0;
+    background: rgb(0 12 15 / 58%);
+  }
+  .bp-dashboard {
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 12px);
+    padding: 14px 14px max(14px, env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -12px 36px rgb(0 0 0 / 28%);
+  }
+  .bp-dashboard-body {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+  .bp-dashboard-mobile-nav button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+
+  /* Show the actual 1200:630 preview without cropping away the title/map.
+     The card stays compact, but never turns a full course preview into a
+     meaningless cropped word fragment. */
+  .bp-playlist-dialog .bp-catalog-scroll > ul > li {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+  .bp-playlist-dialog .bp-catalog-scroll > ul > li > a:first-child img,
+  .bp-playlist-dialog .bp-catalog-scroll > ul > li > a:first-child .bp-thumb-fallback {
+    width: 104px;
+    height: 72px;
+    object-fit: contain;
+    background: rgb(255 255 255 / 5%);
+  }
+  .bp-playlist-dialog .bp-playlist-actions {
+    gap: 7px;
+    margin-top: 6px;
+  }
+  .bp-playlist-dialog .bp-playlist-actions button {
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 9%);
+  }
+  .bp-playlist-dialog .bp-saved-playlists {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .bp-playlist-dialog .bp-saved-playlists > input,
+  .bp-playlist-dialog .bp-saved-playlists > select {
+    grid-column: span 2;
+    width: 100%;
+    min-width: 0;
+  }
+  .bp-playlist-dialog .bp-saved-playlists button {
+    min-height: 38px;
+    min-width: 0;
+    padding: 7px 5px;
+    border: 1px solid rgb(255 255 255 / 12%);
+    border-radius: 8px;
+  }
+  .bp-playlist-dialog .bp-playlist-sidebar > h3 {
+    margin-bottom: 12px;
+  }
+}

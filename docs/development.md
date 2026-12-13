@@ -140,7 +140,7 @@ Screens that change print their differing-pixel share and write a `*-diff.png` h
 BASE=http://127.0.0.1:8801 bun run capture:screenshots
 ```
 
-It drives a real prepared client against a real service: creates a party, joins three guests over the protocol, imports real public courses, opens the playlist editor, starts the round and captures the same hole again at 390px. Re-run it after an intentional UI change and commit the result; a stale screenshot is worse than none.
+It drives a real prepared client against a real service: creates a party, joins three guests over the protocol, imports real public courses, opens both the mobile Browse and Playlist views, starts the round and captures the same hole again at 390px. The README also shows the mobile lobby without the preview engine’s gameplay HUD. Re-run it after an intentional UI change and commit the result; a stale screenshot is worse than none.
 
 A re-capture of an unchanged build produces byte-identical files, so a diff after a UI change shows only that change. Five things used to vary, and the script pins each one:
 
