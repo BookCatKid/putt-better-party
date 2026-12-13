@@ -83,7 +83,7 @@ mkdirSync(outputDir, { recursive: true });
 
 const targets = await fetch(debugging + '/json/list').then((response) => response.json());
 const client = await connect(targets.find((entry) => entry.type === 'page'));
-const runtime = '(await import("/assets/runtime-DL2fiDAQ.js"))';
+const runtime = '(await import("/assets/runtime-B1o-3aWy.js"))';
 
 /**
  * Pin the animation clock for the whole document, before the application loads.

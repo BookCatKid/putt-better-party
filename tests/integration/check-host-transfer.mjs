@@ -11,8 +11,8 @@ const debug = 'http://127.0.0.1:9239';
 const targets = await fetch(debug + '/json/list').then((response) => response.json());
 const host = await connect(targets.find((target) => target.type === 'page'));
 let guest;
-const store = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
-const game = '(await import("/assets/runtime-DL2fiDAQ.js")).m.state';
+const store = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
+const game = '(await import("/assets/runtime-B1o-3aWy.js")).m.state';
 const read = async (client) =>
   client.evalJS(
     `(async()=>{const s=${store};return {phase:s.phase,isHost:s.isHost,roster:s.roster.map(p=>({name:p.name,isHost:p.isHost})),timerMs:s.config.timerMs}})()`,
@@ -94,7 +94,7 @@ try {
   // One live course, stroke play, long timer: the party stays in playing while
   // the hand-over happens.
   await host.evalJS(
-    '(async()=>{(await import("/assets/runtime-DL2fiDAQ.js")).D({timerMs:300000,elimination:false})})()',
+    '(async()=>{(await import("/assets/runtime-B1o-3aWy.js")).D({timerMs:300000,elimination:false})})()',
   );
   await expect(host, '!s.config.elimination');
   await host.evalJS(

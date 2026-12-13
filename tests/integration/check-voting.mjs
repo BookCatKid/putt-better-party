@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const base = process.env.BASE || 'http://127.0.0.1:8789';
 const debugging = 'http://127.0.0.1:9239';
-const runtime = '(await import("/assets/runtime-DL2fiDAQ.js"))';
+const runtime = '(await import("/assets/runtime-B1o-3aWy.js"))';
 const client = await connect(
   (await fetch(debugging + '/json/list').then((response) => response.json())).find(
     (target) => target.type === 'page',

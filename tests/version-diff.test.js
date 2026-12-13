@@ -33,18 +33,18 @@ test('a drifted anchor is named with its multiplicity evidence', () => {
     // Same bundle, new hash suffix, one anchor deliberately removed: the
     // report must identify the anchor rather than just say "failed".
     const original = readFileSync(
-      path.join(root, 'private-client/assets/GameRoot-7kMtVtdO.js'),
+      path.join(root, 'private-client/assets/GameRoot-CeayFVAQ.js'),
       'utf8',
     );
-    const drifted = original.replace('children:Pt(c)', 'children:GONE(c)');
+    const drifted = original.replace('children:pt(c)', 'children:GONE(c)');
     writeFileSync(path.join(capture, 'assets/GameRoot-ZZZ99999.js'), drifted);
     const report = runDiff(capture);
-    const root_anchor = report.anchors.find((entry) => entry.bundle === 'GameRoot-7kMtVtdO.js');
+    const root_anchor = report.anchors.find((entry) => entry.bundle === 'GameRoot-CeayFVAQ.js');
     expect(root_anchor.status).toBe('failed');
     expect(root_anchor.candidate).toBe('GameRoot-ZZZ99999.js');
-    expect(root_anchor.detail).toContain('children:Pt(c)');
+    expect(root_anchor.detail).toContain('children:pt(c)');
     // Bundles the capture does not carry report as missing, not failed.
-    const index_anchor = report.anchors.find((entry) => entry.bundle === 'index-DFMxt6BL.js');
+    const index_anchor = report.anchors.find((entry) => entry.bundle === 'index-DLtiV-XW.js');
     expect(index_anchor.status).toBe('missing');
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -65,7 +65,7 @@ test('the pinned archive itself satisfies every anchor', () => {
   );
   expect(result.status).toBe(0);
   const anchors = JSON.parse(result.stdout);
-  expect(anchors).toHaveLength(7);
+  expect(anchors).toHaveLength(8);
   expect(new Set(anchors.map((entry) => entry.status))).toEqual(new Set(['ok']));
 });
 

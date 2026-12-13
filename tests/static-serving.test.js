@@ -32,10 +32,10 @@ test('the HTML shell only ever references lock-pinned asset names', () => {
 
 test('content-hash-suffixed bundles are immutable; stable names are not', () => {
   // Name-equals-content: same filename can only hold the same bytes.
-  expect(assetCacheControl('/assets/index-DFMxt6BL.js')).toBe(
+  expect(assetCacheControl('/assets/index-DLtiV-XW.js')).toBe(
     'public, max-age=31536000, immutable',
   );
-  expect(assetCacheControl('/assets/styles-S28F_fms.css')).toBe(
+  expect(assetCacheControl('/assets/styles-DyWsVqf1.css')).toBe(
     'public, max-age=31536000, immutable',
   );
   // Stable names could carry new bytes after an upstream adoption.

@@ -23,7 +23,7 @@ const target = (await fetch(debugging + '/json/list').then((response) => respons
   (entry) => entry.type === 'page',
 );
 const client = await connect(target);
-const runtime = '(await import("/assets/runtime-DL2fiDAQ.js"))';
+const runtime = '(await import("/assets/runtime-B1o-3aWy.js"))';
 const state = (condition) =>
   waitFor(
     client,

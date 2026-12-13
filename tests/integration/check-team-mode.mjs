@@ -14,7 +14,7 @@ import { closePlaylistEditor, openPlaylistEditor } from './playlist-editor.mjs';
 
 const base = process.env.BASE || 'http://127.0.0.1:8789';
 const debugging = 'http://127.0.0.1:9239';
-const state = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
+const state = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
 
 const targets = await fetch(debugging + '/json/list').then((response) => response.json());
 const host = await connect(targets.find((target) => target.type === 'page'));

@@ -7,8 +7,8 @@ const target = (await fetch(debug + '/json/list').then((response) => response.js
   (pageTarget) => pageTarget.type === 'page',
 );
 const client = await connect(target);
-const state = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
-const game = '(await import("/assets/runtime-DL2fiDAQ.js")).m.state';
+const state = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
+const game = '(await import("/assets/runtime-B1o-3aWy.js")).m.state';
 const expect = async (cond, ms = 20000) =>
   waitFor(
     client,
@@ -74,7 +74,7 @@ try {
   await expect('s.config.selectedHoleIds.length===2');
   await closePlaylistEditor(client);
   await client.evalJS(
-    '(async()=>{(await import("/assets/runtime-DL2fiDAQ.js")).D({timerMs:20000,elimination:false})})()',
+    '(async()=>{(await import("/assets/runtime-B1o-3aWy.js")).D({timerMs:20000,elimination:false})})()',
   );
   await expect('s.config.timerMs===20000&&!s.config.elimination');
   await click('Start party');

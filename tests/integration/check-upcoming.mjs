@@ -15,7 +15,7 @@ import { closePlaylistEditor, openPlaylistEditor } from './playlist-editor.mjs';
 const base = process.env.BASE || 'http://127.0.0.1:8789';
 const targets = await fetch('http://127.0.0.1:9239/json/list').then((response) => response.json());
 const client = await connect(targets.find((target) => target.type === 'page'));
-const state = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
+const state = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
 const expect = (condition, timeout = 30000) =>
   waitFor(
     client,
@@ -32,7 +32,7 @@ const upcoming = () =>
   })()`);
 const seed = (patch) =>
   client.evalJS(
-    `(async()=>{const r=await import("/assets/runtime-DL2fiDAQ.js");r.E.setState(s=>({...s, ...${JSON.stringify(patch)}}))})()`,
+    `(async()=>{const r=await import("/assets/runtime-B1o-3aWy.js");r.E.setState(s=>({...s, ...${JSON.stringify(patch)}}))})()`,
   );
 
 try {

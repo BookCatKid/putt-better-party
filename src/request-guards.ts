@@ -201,7 +201,7 @@ export function containedAssetPath(assetRoot: string, requestPathname: string): 
 /**
  * Cache policy for a served asset path.
  *
- * Vite content-hash-suffixed bundles are name-equals-content: `index-DFMxt6BL.js`
+ * Vite content-hash-suffixed bundles are name-equals-content: `index-DLtiV-XW.js`
  * can only ever hold the bytes that hashed to `DFMxt6BL`, so immutable caching
  * is a free win for the multi-megabyte chunk graph — a repeat visit refetches
  * nothing. Everything else keeps `no-store`: models, sounds, skies, authored

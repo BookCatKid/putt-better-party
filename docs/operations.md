@@ -213,7 +213,7 @@ What each field is for:
 ## Client versions, browser cache and service workers
 
 **Version matching is structural.** The party HTML names the pinned entry
-`/assets/index-DFMxt6BL.js` and `styles-S28F_fms.css`; those names are verified
+`/assets/index-DLtiV-XW.js` and `styles-DyWsVqf1.css`; those names are verified
 against `client-lock.json` by `tests/static-serving.test.js`, and every other
 chunk is reached through the entry's own import graph — so a served page can
 only ever reference files from the same prepared build. `build.json` stamps

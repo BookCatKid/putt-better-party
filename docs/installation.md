@@ -72,14 +72,14 @@ optional: the service will not start without its output.
 ### The assets are required, and already in the clone
 
 The prepared client is derived from the original game client. The archived
-originals live in `private-client/` — 275 files, tracked in Git, so a clone has
+originals live in `private-client/` — 352 files, tracked in Git, so a clone has
 them even though `.gitignore` lists the directory. `scripts/client-lock.json`
 pins every one of them by SHA-256.
 
 Preparation verifies the whole snapshot before writing anything:
 
 ```
-Verified all 275 archived asset hashes
+Verified all 352 archived asset hashes
 Cross-checked 158 runtime asset references against the lock
 Patched isolated browser bootstrap, local join, local catalog, original validation; Party transport, scene readiness, and initial ball placement patched; shot physics unchanged.
 Syntax-checked 10 patched bundle(s) before publishing

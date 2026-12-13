@@ -31,7 +31,7 @@ version 2, because a separate ordered clock drives it instead.
 
 ## The version 2 clock
 
-`AppearanceClone-CBos6VT9.js` holds it in a React context provider (`Qi`) and
+`Overlays-1csfaxv9.js` holds it in a React context provider (`Qi`) and
 exposes it through `$i`/`ea`/`ta`/`na`.
 
 ```

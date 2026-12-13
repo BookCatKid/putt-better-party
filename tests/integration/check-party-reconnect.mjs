@@ -3,7 +3,7 @@ import { connect, waitFor, pause } from './cdp.mjs';
 
 const base = process.env.BASE || 'http://127.0.0.1:8789';
 const debugging = 'http://127.0.0.1:9239';
-const store = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
+const store = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
 const targets = await fetch(debugging + '/json/list').then((response) => response.json());
 const first = await connect(targets.find((target) => target.type === 'page'));
 let second;

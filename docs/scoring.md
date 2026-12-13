@@ -7,7 +7,7 @@ so anything it decided is unknown and is not described here as fact.
 
 ## Proven from the pinned client
 
-All of this is read from `GameRoot-7kMtVtdO.js` in the archived bundle, and each
+All of this is read from `GameRoot-CeayFVAQ.js` in the archived bundle, and each
 point is something the client _displays_ rather than decides.
 
 **The client does not sort the standings.** It renders `standings` in the order the

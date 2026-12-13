@@ -3,7 +3,7 @@ import { connect, waitFor } from './cdp.mjs';
 
 const base = process.env.BASE || 'http://127.0.0.1:8789';
 const debug = process.env.DEBUG_URL || 'http://127.0.0.1:9239';
-const runtime = '(await import("/assets/runtime-DL2fiDAQ.js"))';
+const runtime = '(await import("/assets/runtime-B1o-3aWy.js"))';
 const client = await connect(
   (await fetch(debug + '/json/list').then((response) => response.json())).find(
     (target) => target.type === 'page',
@@ -110,7 +110,7 @@ try {
   // Observe the original Three.js rendering call. It exposes the actual
   // rendered scene, not a substitute mesh or synthetic shader.
   await client.evalJS(
-    `(async()=>{const three=await import("/assets/three.module-DJ81ilGZ.js");const proto=three.mt.prototype;const original=proto.updateMatrixWorld;proto.updateMatrixWorld=function(...args){if(this.isScene)window.bpTestScene=this;return original.apply(this,args)}})()`,
+    `(async()=>{const three=await import("/assets/three.module-CIYS5wLF.js");const proto=three.gt.prototype;const original=proto.updateMatrixWorld;proto.updateMatrixWorld=function(...args){if(this.isScene)window.bpTestScene=this;return original.apply(this,args)}})()`,
   );
   await client.evalJS(
     `(async()=>{const r=${runtime};r.D({holes:1,timerMs:120000,elimination:false})})()`,
@@ -135,7 +135,7 @@ try {
   );
   await waitFor(
     client,
-    `(async()=>{const presence=await import("/assets/presence-GRnSPemt.js");return presence.i.get(${JSON.stringify(remoteId)})?.ballEffect==="fire"})()`,
+    `(async()=>{const presence=await import("/assets/presence-0mKz--qo.js");return presence.i.get(${JSON.stringify(remoteId)})?.ballEffect==="fire"})()`,
   );
   await waitFor(
     client,

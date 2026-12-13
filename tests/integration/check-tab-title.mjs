@@ -8,7 +8,7 @@ const client = await connect(
     (target) => target.type === 'page',
   ),
 );
-const state = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
+const state = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
 const expect = (cond) =>
   waitFor(
     client,

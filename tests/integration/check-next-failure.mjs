@@ -12,8 +12,8 @@ const debug = 'http://127.0.0.1:9239';
 const port = 8792;
 const base = 'http://127.0.0.1:' + port;
 const dir = await mkdtemp(path.join(tmpdir(), 'better-party-next-failure-'));
-const store = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
-const game = '(await import("/assets/runtime-DL2fiDAQ.js")).m.state';
+const store = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
+const game = '(await import("/assets/runtime-B1o-3aWy.js")).m.state';
 let server;
 let guest;
 
@@ -100,7 +100,7 @@ try {
   // injected failure targets. Elimination is disabled so giving up voids the
   // round instead of ending the match.
   await host.evalJS(
-    '(async()=>{(await import("/assets/runtime-DL2fiDAQ.js")).D({elimination:false})})()',
+    '(async()=>{(await import("/assets/runtime-B1o-3aWy.js")).D({elimination:false})})()',
   );
   await expect(host, '!s.config.elimination');
   await host.evalJS(

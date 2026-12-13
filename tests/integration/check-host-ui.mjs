@@ -8,7 +8,7 @@ const client = await connect(
     (target) => target.type === 'page',
   ),
 );
-const state = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
+const state = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
 const expect = (cond) =>
   waitFor(
     client,
@@ -60,7 +60,7 @@ try {
   );
   await expect('s.config.selectedHoleIds.length===2');
   await client.evalJS(
-    '(async()=>{(await import("/assets/runtime-DL2fiDAQ.js")).D({timerMs:60000,elimination:false})})()',
+    '(async()=>{(await import("/assets/runtime-B1o-3aWy.js")).D({timerMs:60000,elimination:false})})()',
   );
   await expect('!s.config.elimination');
   await closePlaylistEditor(client);
@@ -68,7 +68,7 @@ try {
   await expect('s.phase==="playing"&&s.mapReady');
   await waitFor(client, '!!document.querySelector(".bp-party-status ul li .truncate")');
   const originalPlayerName = await client.evalJS(
-    '(async()=> (await import("/assets/runtime-DL2fiDAQ.js")).E.state.board.standings[0].name)()',
+    '(async()=> (await import("/assets/runtime-B1o-3aWy.js")).E.state.board.standings[0].name)()',
   );
   const measureLeaderboard = () =>
     client.evalJS(
@@ -76,7 +76,7 @@ try {
     );
   const compact = await measureLeaderboard();
   await client.evalJS(
-    '(async()=>{const store=(await import("/assets/runtime-DL2fiDAQ.js")).E;store.setState(s=>({...s,board:{...s.board,standings:s.board.standings.map((row,i)=>i===0?{...row,name:"A moderately long tournament player"}:row)}}))})()',
+    '(async()=>{const store=(await import("/assets/runtime-B1o-3aWy.js")).E;store.setState(s=>({...s,board:{...s.board,standings:s.board.standings.map((row,i)=>i===0?{...row,name:"A moderately long tournament player"}:row)}}))})()',
   );
   await waitFor(
     client,
@@ -87,7 +87,7 @@ try {
   assert(!expanded.clipped, 'The HUD should not truncate names below its maximum width');
   assert(expanded.width <= 449, 'The HUD should stop growing at twice its original width');
   await client.evalJS(
-    '(async()=>{const store=(await import("/assets/runtime-DL2fiDAQ.js")).E;store.setState(s=>({...s,board:{...s.board,standings:s.board.standings.map((row,i)=>i===0?{...row,name:"An extraordinarily long tournament display name that exceeds the maximum panel width"}:row)}}))})()',
+    '(async()=>{const store=(await import("/assets/runtime-B1o-3aWy.js")).E;store.setState(s=>({...s,board:{...s.board,standings:s.board.standings.map((row,i)=>i===0?{...row,name:"An extraordinarily long tournament display name that exceeds the maximum panel width"}:row)}}))})()',
   );
   await waitFor(
     client,
@@ -107,7 +107,7 @@ try {
   assert(narrow.width <= 305, 'The HUD must fit within a narrow viewport');
   await client.call('Emulation.clearDeviceMetricsOverride');
   await client.evalJS(
-    '(async()=>{const store=(await import("/assets/runtime-DL2fiDAQ.js")).E;store.setState(s=>({...s,board:{...s.board,standings:s.board.standings.map((row,i)=>i===0?{...row,name:' +
+    '(async()=>{const store=(await import("/assets/runtime-B1o-3aWy.js")).E;store.setState(s=>({...s,board:{...s.board,standings:s.board.standings.map((row,i)=>i===0?{...row,name:' +
       JSON.stringify(originalPlayerName) +
       '}:row)}}))})()',
   );
@@ -172,7 +172,7 @@ try {
     ['ineligible', 'Ineligible'],
   ]) {
     await client.evalJS(
-      '(async()=>{const store=(await import("/assets/runtime-DL2fiDAQ.js")).E;store.setState(s=>({...s,leaderboardResults:s.leaderboardResults.map(result=>({...result,status:' +
+      '(async()=>{const store=(await import("/assets/runtime-B1o-3aWy.js")).E;store.setState(s=>({...s,leaderboardResults:s.leaderboardResults.map(result=>({...result,status:' +
         JSON.stringify(outcome) +
         '}))}))})()',
     );
@@ -188,7 +188,7 @@ try {
     );
   }
   await client.evalJS(
-    '(async()=>{const store=(await import("/assets/runtime-DL2fiDAQ.js")).E;store.setState(s=>({...s,leaderboardResults:s.leaderboardResults.map(result=>({...result,status:"error",detail:"Server storage is full."}))}))})()',
+    '(async()=>{const store=(await import("/assets/runtime-B1o-3aWy.js")).E;store.setState(s=>({...s,leaderboardResults:s.leaderboardResults.map(result=>({...result,status:"error",detail:"Server storage is full."}))}))})()',
   );
   await waitFor(
     client,

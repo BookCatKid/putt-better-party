@@ -58,7 +58,7 @@ common way to end up with a party that loads but does not work.
 {
   "ok": true,
   "version": "1.0.0",
-  "client": { "clientBuild": "56b4d7183405328d", "assets": 275 }
+  "client": { "clientBuild": "example-build-stamp", "assets": 352 }
 }
 ```
 

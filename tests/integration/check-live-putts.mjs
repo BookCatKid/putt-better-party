@@ -6,7 +6,7 @@ const target = (
   await fetch('http://127.0.0.1:9239/json/list').then((response) => response.json())
 ).find((entry) => entry.type === 'page');
 const client = await connect(target);
-const runtime = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
+const runtime = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
 const state = (predicate) =>
   waitFor(client, `(async()=>{const s=${runtime};return ${predicate}})()`, 45000);
 let guest;
@@ -63,7 +63,7 @@ try {
   );
   await state('s.roster.some((player)=>player.uid===' + JSON.stringify(identity.uid) + ')');
   await client.evalJS(
-    '(async()=>{(await import("/assets/runtime-DL2fiDAQ.js")).D({holes:1,randomHoles:1,elimination:false})})()',
+    '(async()=>{(await import("/assets/runtime-B1o-3aWy.js")).D({holes:1,randomHoles:1,elimination:false})})()',
   );
   await state('s.config.holes===1 && s.config.elimination===false');
   await client.evalJS(

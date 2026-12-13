@@ -32,9 +32,9 @@ import { connect, waitFor, pause } from './cdp.mjs';
 
 const base = process.env.BASE || 'http://127.0.0.1:8789';
 const debugging = 'http://127.0.0.1:9239';
-const store = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
-const game = '(await import("/assets/runtime-DL2fiDAQ.js")).m.state';
-const runtime = '(await import("/assets/runtime-DL2fiDAQ.js"))';
+const store = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
+const game = '(await import("/assets/runtime-B1o-3aWy.js")).m.state';
+const runtime = '(await import("/assets/runtime-B1o-3aWy.js"))';
 /** A short, unthemed public course: it loads fast and is a straight putt. */
 const COURSE = 'hole in one';
 /** Pulling down launches the ball up-course, where the cup sits from the tee. */
@@ -209,7 +209,7 @@ async function startOneCourseParty(client) {
   })()`);
   await waitFor(client, '!document.querySelector(\'input[aria-label="Find party holes"]\')', 15000);
   await client.evalJS(
-    '(async()=>{(await import("/assets/runtime-DL2fiDAQ.js")).D({timerMs:180000,elimination:false})})()',
+    '(async()=>{(await import("/assets/runtime-B1o-3aWy.js")).D({timerMs:180000,elimination:false})})()',
   );
   await expectState(client, 's.config.timerMs===180000');
   await client.evalJS(

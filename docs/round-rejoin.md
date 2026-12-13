@@ -27,7 +27,7 @@ server does instead.
 
 **Rapier can snapshot, but this client never does.** The bundled Rapier build
 contains `World.takeSnapshot()` and the static `restoreSnapshot(...)`
-(`AppearanceClone-CBos6VT9.js`). Neither is called anywhere in the game code — the
+(`Overlays-1csfaxv9.js`). Neither is called anywhere in the game code — the
 only occurrences are the library's own definitions. There is therefore no snapshot
 being taken that a reload could restore.
 

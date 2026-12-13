@@ -214,7 +214,7 @@ export default [
       globals: {
         ...globals.browser,
         ...Object.fromEntries(
-          'D w v y x C S u m d p i f r g T b z c l s a _ bpSampleAt bpActiveNodesAt'
+          'D h v _ y E T u S f m r x i p b g B c l s a C bpSampleAt bpActiveNodesAt'
             .split(' ')
             .map((name) => [name, 'readonly']),
         ),
@@ -230,14 +230,14 @@ export default [
     languageOptions: {
       globals: {
         ...globals.browser,
-        Xn: 'readonly',
-        Jn: 'readonly',
-        k: 'readonly',
-        or: 'readonly',
-        M: 'readonly',
-        dr: 'readonly',
-        Hs: 'readonly',
-        mr: 'readonly',
+        Yn: 'readonly',
+        qn: 'readonly',
+        A: 'readonly',
+        ar: 'readonly',
+        N: 'readonly',
+        ur: 'readonly',
+        Tc: 'readonly',
+        pr: 'readonly',
       },
     },
   },

@@ -8,7 +8,7 @@ const client = await connect(
     (target) => target.type === 'page',
   ),
 );
-const state = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
+const state = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
 const expect = (cond) =>
   waitFor(
     client,
@@ -89,7 +89,7 @@ try {
   assert.deepEqual(restored, original);
   console.log('PASS save, clear, reload playlist', restored.length);
   await client.evalJS(
-    '(async()=>{(await import("/assets/runtime-DL2fiDAQ.js")).D({timerMs:60000,elimination:false})})()',
+    '(async()=>{(await import("/assets/runtime-B1o-3aWy.js")).D({timerMs:60000,elimination:false})})()',
   );
   await expect('!s.config.elimination');
   await closePlaylistEditor(client);

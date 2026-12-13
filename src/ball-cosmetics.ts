@@ -1,6 +1,6 @@
 import { isRecord } from './domain.js';
 
-/** Pinned index-DFMxt6BL.js exports the cosmetic registry as A (map) and k
+/** Pinned index-DLtiV-XW.js exports the cosmetic registry as A (map) and k
  * (list). Only the ball entries are admitted here, never arbitrary shaders. */
 export const BALL_COLORS = {
   classic: '#ffffff',

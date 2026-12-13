@@ -12,7 +12,7 @@ ones in the appendix.
   imports five sibling modules and nothing else that matters at runtime:
   `runtime-DL2fiDAQ.js` (match state store), `theme-BxxhUw0H.js` (the six sky/weather themes),
   `specValidation-vqop-JBL.js` (the course validator used by the game itself),
-  `registry-BaQMskdl.js` (the 95-entry piece registry), `footprint-Bs0DuXWX.js` (rotated socket
+  `hazard-CdEbSz1B.js` (the 95-entry piece registry), `footprint-Bs0DuXWX.js` (rotated socket
   geometry).
 - To read it, the bundle was formatted with the repository's own Prettier
   (`--parser babel --print-width 100`) into a scratch copy outside the repository. Line numbers in

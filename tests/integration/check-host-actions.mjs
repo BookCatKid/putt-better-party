@@ -8,7 +8,7 @@ const client = await connect(
     (target) => target.type === 'page',
   ),
 );
-const state = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
+const state = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
 const expect = (cond) =>
   waitFor(
     client,
@@ -16,7 +16,7 @@ const expect = (cond) =>
     25000,
   );
 const click = (label) => clickButton(client, label);
-const game = '(await import("/assets/runtime-DL2fiDAQ.js")).m.state';
+const game = '(await import("/assets/runtime-B1o-3aWy.js")).m.state';
 const read = () =>
   client.evalJS(
     `(async()=>{let s=${state},g=${game};return {matchId:s.matchId,holeIndex:s.holeIndex,name:g.level?.name,attempt:g.attemptSeq,strokes:g.strokes,ends:s.timerEndsAt,start:s.startAt,connected:s.bpConnected,phase:s.phase,levelId:g.level?.id}})()`,
@@ -74,7 +74,7 @@ try {
   );
   await expect('s.config.selectedHoleIds.length===2');
   await client.evalJS(
-    '(async()=>{(await import("/assets/runtime-DL2fiDAQ.js")).D({timerMs:60000,elimination:false})})()',
+    '(async()=>{(await import("/assets/runtime-B1o-3aWy.js")).D({timerMs:60000,elimination:false})})()',
   );
   await expect('!s.config.elimination');
   await closePlaylistEditor(client);

@@ -6,7 +6,7 @@ import { RoomStore } from '../src/room-store.js';
 
 test('the accepted presets exactly match every ball in the pinned cosmetic registry', () => {
   const source = readFileSync(
-    new URL('../private-client/assets/index-DFMxt6BL.js', import.meta.url),
+    new URL('../private-client/assets/index-DLtiV-XW.js', import.meta.url),
     'utf8',
   );
   const definitions = [

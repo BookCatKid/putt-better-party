@@ -6,7 +6,7 @@ a naive `git archive` would put it in every artefact.
 
 ## Why the client is excluded
 
-`private-client/` holds 275 files: the original game client's bundles, models,
+`private-client/` holds 352 files: the original game client's bundles, models,
 textures, sounds and icons, each pinned by SHA-256 in `scripts/client-lock.json`.
 They are archived here for private development and are **not** licensed by this
 project.
@@ -19,7 +19,7 @@ $ git archive HEAD | tar -t | grep -c '^private-client/'
 287
 ```
 
-That is 275 files plus 12 directory entries — a redistribution of material this
+That is 352 files plus directory entries — a redistribution of material this
 project has no permission to publish. A release therefore has to exclude them
 deliberately, and then prove it did.
 

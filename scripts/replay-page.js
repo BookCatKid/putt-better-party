@@ -5,9 +5,9 @@ import { sampleAt } from './replay-timeline.js';
 const React = interop(react(), 1);
 const createElement = React.createElement;
 const Scene = React.lazy(() =>
-  import('./Replay3D-Cz9axXph.js').then((module) => ({ default: module.BpPartyReplayScene })),
+  import('./Replay3D-DUC5tVmn.js').then((module) => ({ default: module.BpPartyReplayScene })),
 );
-const OriginalReplay = React.lazy(() => import('./Replay3D-Cz9axXph.js'));
+const OriginalReplay = React.lazy(() => import('./Replay3D-DUC5tVmn.js'));
 const color = (track) => track.color ?? 'hsl(' + track.hue + ',75%,62%)';
 function duration(ms) {
   const tenths = Math.floor(Math.max(0, ms) / 100);

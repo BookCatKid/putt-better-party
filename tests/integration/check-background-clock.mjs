@@ -26,9 +26,9 @@ import { closePlaylistEditor, openPlaylistEditor } from './playlist-editor.mjs';
 
 const base = process.env.BASE || 'http://127.0.0.1:8789';
 const debugging = 'http://127.0.0.1:9239';
-const store = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
-const game = '(await import("/assets/runtime-DL2fiDAQ.js")).m.state';
-const runtime = '(await import("/assets/runtime-DL2fiDAQ.js"))';
+const store = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
+const game = '(await import("/assets/runtime-B1o-3aWy.js")).m.state';
+const runtime = '(await import("/assets/runtime-B1o-3aWy.js"))';
 
 const targets = await fetch(debugging + '/json/list').then((response) => response.json());
 const page = await connect(targets.find((target) => target.type === 'page'));
@@ -97,7 +97,7 @@ try {
   await waitFor(page, `(async()=>${store}.config.selectedHoleIds?.length===1)()`);
   await closePlaylistEditor(page);
   await page.evalJS(
-    '(async()=>{(await import("/assets/runtime-DL2fiDAQ.js")).D({timerMs:120000,elimination:false})})()',
+    '(async()=>{(await import("/assets/runtime-B1o-3aWy.js")).D({timerMs:120000,elimination:false})})()',
   );
   await waitFor(page, `(async()=>${store}.config.timerMs===120000)()`);
   await page.evalJS(

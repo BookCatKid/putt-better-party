@@ -5,8 +5,8 @@ const debug = 'http://127.0.0.1:9239';
 const targets = await fetch(debug + '/json/list').then((response) => response.json());
 const host = await connect(targets.find((target) => target.type === 'page'));
 let guest;
-const state = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
-const game = '(await import("/assets/runtime-DL2fiDAQ.js")).m.state';
+const state = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
+const game = '(await import("/assets/runtime-B1o-3aWy.js")).m.state';
 const read = async (client) =>
   client.evalJS(
     `(async()=>{const s=${state},g=${game};return {phase:s.phase,host:s.isHost,count:s.count,mapReady:s.mapReady,map:s.currentMap?.name,ids:s.holeIds,level:g.level?.name,strokes:g.strokes,gamePhase:g.phase,canvas:document.querySelectorAll("canvas").length,error:s.error}})()`,
@@ -67,7 +67,7 @@ try {
     await host.evalJS(`(async()=>{const s=${state};return s.config})()`),
   );
   await host.evalJS(
-    '(async()=>{(await import("/assets/runtime-DL2fiDAQ.js")).D({timerMs:20000,elimination:false})})()',
+    '(async()=>{(await import("/assets/runtime-B1o-3aWy.js")).D({timerMs:20000,elimination:false})})()',
   );
   await expect(host, 's.config.timerMs===20000');
   await host.evalJS(

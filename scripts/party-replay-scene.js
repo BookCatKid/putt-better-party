@@ -2,19 +2,19 @@
 // meshes and a shared camera. Unlike its two compressed-time loops, use one
 // elapsed-round clock for every track.
 export function BpPartyReplayScene({ level, tracks, clock, focus, deviceClockMs }) {
-  const theme = D.useMemo(() => w(level), [level]);
+  const theme = D.useMemo(() => h(level), [level]);
   const [graphics] = D.useState(() =>
-    v({ coarsePointer: y(), embedded: false, forcedSafeMode: x() }),
+    v({ coarsePointer: _(), embedded: false, forcedSafeMode: y() }),
   );
   const [lost, setLost] = D.useState(false);
   const ratio = graphics.safe ? graphics.dpr : Math.min(Math.max(window.devicePixelRatio, 1), 1.75);
   const selected = tracks.find((track) => track.id === focus) ?? tracks[0];
   const component = D.createElement;
   return component(
-    C,
+    E,
     {},
     component(
-      S,
+      T,
       {
         surface: 'party-replay',
         title: 'The replay hit a snag',
@@ -37,7 +37,7 @@ export function BpPartyReplayScene({ level, tracks, clock, focus, deviceClockMs 
             },
             [
               component(BpReplayClock, { key: 'replay-clock', clock, deviceClockMs }),
-              component(m, {
+              component(S, {
                 key: 'health',
                 surface: 'party-replay',
                 levelId: level.id,
@@ -49,23 +49,23 @@ export function BpPartyReplayScene({ level, tracks, clock, focus, deviceClockMs 
                 onLost: () => setLost(true),
                 onRestored: () => setLost(false),
               }),
-              component(d, { key: 'driver', maxFps: graphics.maxFps }),
+              component(f, { key: 'driver', maxFps: graphics.maxFps }),
               component('color', { key: 'sky', attach: 'background', args: [theme.skyHorizon] }),
               component('ambientLight', {
                 key: 'light',
                 color: theme.ambientColor,
                 intensity: theme.ambientIntensity,
               }),
-              component(p, { key: 'environment', level, theme, shadows: graphics.shadows }),
+              component(m, { key: 'environment', level, theme, shadows: graphics.shadows }),
               component(D.Suspense, { key: 'course', fallback: null }, [
-                component(i, { key: 'physics', paused: true }, [
-                  component(f, { key: 'floor', level }),
-                  component(r, { key: 'pieces', level, staticCourseMechanics: true }),
+                component(r, { key: 'physics', paused: true }, [
+                  component(x, { key: 'floor', level }),
+                  component(i, { key: 'pieces', level, staticCourseMechanics: true }),
                   component(BpTimedDevices, { key: 'events', level, track: selected, clock }),
                 ]),
-                component(g, { key: 'decorations', level, theme }),
+                component(p, { key: 'decorations', level, theme }),
                 component(BpTimedBalls, { key: 'players', tracks, clock, focus }),
-                component(T, { key: 'effects', holeConfetti: false }),
+                component(b, { key: 'effects', holeConfetti: false }),
               ]),
             ],
           ),
@@ -73,12 +73,12 @@ export function BpPartyReplayScene({ level, tracks, clock, focus, deviceClockMs 
             component(
               'div',
               { key: 'lost', className: 'absolute inset-0 z-20' },
-              component(b, {
+              component(g, {
                 title: 'The replay hit a snag',
                 body: 'Your graphics stopped responding. Switch to the map view.',
               }),
             ),
-          component(z, { key: 'loading' }),
+          component(B, { key: 'loading' }),
         ],
       ),
     ),
@@ -113,7 +113,7 @@ function BpTimedDevices({ level, track, clock }) {
       setActive(nodes);
     }
   });
-  return D.createElement(_, { events: level.events, activeNodeIds: active });
+  return D.createElement(C, { events: level.events, activeNodeIds: active });
 }
 
 function BpTimedBalls({ tracks, clock, focus }) {

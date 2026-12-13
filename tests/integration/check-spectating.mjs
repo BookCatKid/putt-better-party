@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const base = process.env.BASE || 'http://127.0.0.1:8789';
 const debugging = 'http://127.0.0.1:9239';
-const runtime = '(await import("/assets/runtime-DL2fiDAQ.js"))';
+const runtime = '(await import("/assets/runtime-B1o-3aWy.js"))';
 const headers = { origin: base, 'content-type': 'application/json' };
 const post = async (path, data) => {
   const response = await fetch(base + path, {
@@ -93,7 +93,18 @@ try {
       }
       await Bun.sleep(20);
     }
-    throw new Error('Host did not receive the expected snapshot');
+    throw new Error(
+      'Host did not receive the expected snapshot: ' +
+        JSON.stringify({
+          phase: snapshot?.phase,
+          nextError: snapshot?.nextError,
+          preparing: snapshot?.preparing,
+          waiting: snapshot?.awaitingPlayers,
+          holes: snapshot?.config?.holes,
+          lateJoin: snapshot?.config?.lateJoin,
+          hasCurrentMap: !!snapshot?.currentMap,
+        }),
+    );
   };
   send({ t: 'join', ...identity, host: room.hostToken, protocol: 2, instance: 'spectator-host' });
   await waitForSnapshot((party) => party.phase === 'lobby');
@@ -130,7 +141,7 @@ try {
   // lookAt method, so searching exports by that name alone instruments the
   // wrong implementation. Observe only actual camera instances in this test.
   await client.evalJS(
-    `(async()=>{const three=await import("/assets/three.module-DJ81ilGZ.js");const proto=three.mt.prototype;if(!Object.hasOwn(proto,"lookAt")||typeof proto.traverse!=="function")throw Error("Object3D.lookAt not found");const original=proto.lookAt;proto.lookAt=function(...args){if(this.isCamera){const target=args[0];window.bpTestCameraTarget=typeof target==="object"?[target.x,target.y,target.z]:args.slice(0,3)}return original.apply(this,args)}})()`,
+    `(async()=>{const three=await import("/assets/three.module-CIYS5wLF.js");const proto=three.gt.prototype;if(!Object.hasOwn(proto,"lookAt")||typeof proto.traverse!=="function")throw Error("Object3D.lookAt not found");const original=proto.lookAt;proto.lookAt=function(...args){if(this.isCamera){const target=args[0];window.bpTestCameraTarget=typeof target==="object"?[target.x,target.y,target.z]:args.slice(0,3)}return original.apply(this,args)}})()`,
   );
   const broadcastBall = (coordX, coordZ) =>
     send({
@@ -160,10 +171,16 @@ try {
     'document.querySelector(".bp-follow-status")?.textContent==="Free camera" && !s.bpWatchLive',
   );
   await client.evalJS('document.querySelector(\'button[aria-label="Follow Host"]\').click()');
-  broadcastBall(4, 6);
-  await state(
-    's.bpWatchLive && document.querySelector(".bp-watch-name[aria-pressed=true]")?.textContent==="Host"',
-  );
+  // The protocol-only host mirrors the real client's 100ms presence cadence.
+  // Sending once can expire the original renderer's four-second ghost lease.
+  const presence = setInterval(() => broadcastBall(4, 6), 100);
+  try {
+    await state(
+      's.bpWatchLive && document.querySelector(".bp-watch-name[aria-pressed=true]")?.getAttribute("aria-label")==="Follow Host"',
+    );
+  } finally {
+    clearInterval(presence);
+  }
   console.log(
     'PASS original Three camera follows moving remote ball, then switches between free and selected camera',
   );

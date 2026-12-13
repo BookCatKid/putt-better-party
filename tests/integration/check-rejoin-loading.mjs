@@ -4,7 +4,7 @@ import { connect, waitFor } from './cdp.mjs';
 const base = process.env.BASE || 'http://127.0.0.1:8789';
 const targets = await fetch('http://127.0.0.1:9239/json/list').then((response) => response.json());
 const client = await connect(targets.find((target) => target.type === 'page'));
-const partyState = '(await import("/assets/runtime-DL2fiDAQ.js")).E.state';
+const partyState = '(await import("/assets/runtime-B1o-3aWy.js")).E.state';
 
 async function waitForLobby() {
   // The lobby the pinned bundle renders is the dashboard overlay inside the

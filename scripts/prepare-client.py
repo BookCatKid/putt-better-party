@@ -2,11 +2,11 @@
 """Verify and build the archived client without accessing the network."""
 
 import hashlib
+import importlib.util
 import json
 import os
 import pathlib
 import posixpath
-import re
 import shutil
 import struct
 import subprocess
@@ -42,38 +42,22 @@ print(f"Verified all {len(hashes)} archived asset hashes", flush=True)
 #
 # The evidence behind each registry is in docs/dependency-inventory.md, and
 # tests/assets.test.js asserts the same invariants so drift is caught either way.
-def bundle_source(name):
-    return (private / "assets" / name).read_text(errors="replace")
-
-
-required = set()
-
-# Course pieces and piece floors.
-registry = bundle_source("registry-BaQMskdl.js")
-for name in re.findall(r"`([\w./-]+\.glb)`", registry):
-    required.add("/models/minigolf/" + name)
-
-# Decor props. The bundle routes a small set to the minigolf models and the rest
-# to decor/, and the nested graveyard and platformer sets live under decor/ too.
-props = bundle_source("courseEventRuntime-Bzd93hOE.js")
-minigolf_props = set(re.findall(r"`(lost-ball-[a-z]+|golf-club|golf-flag)`", props))
-prop_start = props.index("tree:`tree_default.glb`")
-for key, name in re.findall(r'[{,]"?([\w-]+)"?:`([^`]+\.glb)`', props[prop_start:]):
-    folder = "minigolf" if key in minigolf_props else "decor"
-    required.add(f"/models/{folder}/{name}")
-
-# Theme skyboxes. Snow names none, because it is a gradient plus weather.
-for name in re.findall(r"skybox:[a-z]\(`([^`]+\.webp)`\)", bundle_source("theme-BxxhUw0H.js")):
-    required.add(name)
-
-# Sound loader enumeration: `<name>-<n>.mp3` for n in 1..count.
-loader = bundle_source("GameRoot-7kMtVtdO.js")
-sound_counts = re.search(r"Ve=\{putt:4([^}]+)\}", loader)
-if sound_counts is None:
-    raise SystemExit("Could not read the sound registry; the build layout changed")
-for name, count in re.findall(r"([a-z]+):(\d+)", sound_counts.group(0)):
-    for index in range(1, int(count) + 1):
-        required.add(f"/sfx/{name}-{index}.mp3")
+# Use the same reverse-engineered registry discovery for capture and offline
+# preparation. The current build moved piece models into hazard.js, scenery
+# into Decor.js, and sounds into audio.js; validating only their old locations
+# would silently omit new course models even if the manifest appeared complete.
+capture_spec = importlib.util.spec_from_file_location(
+    "capture_client", root / "scripts/capture-client.py"
+)
+capture_module = importlib.util.module_from_spec(capture_spec)
+capture_spec.loader.exec_module(capture_module)
+required = capture_module.registry_media(
+    {
+        path: (private / path.lstrip("/")).read_bytes()
+        for path in hashes
+        if path.endswith((".js", ".css"))
+    }
+)
 
 # External resources named from inside a GLB, which no bundle mentions at all.
 for path in hashes:

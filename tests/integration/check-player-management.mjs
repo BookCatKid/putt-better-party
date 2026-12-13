@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const base = process.env.BASE || 'http://127.0.0.1:8789';
 const debugging = process.env.DEBUG_URL || 'http://127.0.0.1:9239';
-const runtime = '(await import("/assets/runtime-DL2fiDAQ.js"))';
+const runtime = '(await import("/assets/runtime-B1o-3aWy.js"))';
 const headers = { origin: base, 'content-type': 'application/json' };
 const post = async (path, data) => {
   const response = await fetch(base + path, {
@@ -134,7 +134,7 @@ try {
   await until(() => roster?.some((player) => player.name === 'Controlled player'));
   const uid = roster.find((player) => player.name === 'Controlled player').uid;
   await client.evalJS(
-    '(async()=>{const three=await import("/assets/three.module-DJ81ilGZ.js");const original=three.mt.prototype.lookAt;three.mt.prototype.lookAt=function(...args){if(this.isCamera)window.bpTestCamera=this;return original.apply(this,args)}})()',
+    '(async()=>{const three=await import("/assets/three.module-CIYS5wLF.js");const original=three.gt.prototype.lookAt;three.gt.prototype.lookAt=function(...args){if(this.isCamera)window.bpTestCamera=this;return original.apply(this,args)}})()',
   );
   send({ t: 'start' });
   await state('s.phase==="playing"&&s.mapReady&&g.level?.id===s.currentMap?.id');

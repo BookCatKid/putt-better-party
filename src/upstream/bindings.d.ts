@@ -1,8 +1,8 @@
 // The hash-pinned bundles are verified by prepare-client.py. These declarations
 // describe only the exports recovered from the original code, not its entire API.
-declare module '*specValidation-vqop-JBL.js' {
-  export function a(specification: unknown): void;
-  export function r(specification: unknown): unknown;
+declare module '*sweep-DX6AasMU.js' {
+  export function p(specification: unknown): void;
+  export function d(specification: unknown): unknown;
 }
 declare module '*date-D4dx3Sc1.js' {
   export function a(date: Date): number;

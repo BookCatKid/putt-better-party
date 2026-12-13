@@ -8,7 +8,7 @@ const client = await connect(
     (target) => target.type === 'page',
   ),
 );
-const runtime = '(await import("/assets/runtime-DL2fiDAQ.js"))';
+const runtime = '(await import("/assets/runtime-B1o-3aWy.js"))';
 const state = (condition, timeout = 45000) =>
   waitFor(
     client,

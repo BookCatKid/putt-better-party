@@ -3,7 +3,7 @@ import { test, expect } from 'bun:test';
 /**
  * The original fixed-step clock, reproduced from the pinned bundle.
  *
- * `AppearanceClone-CBos6VT9.js` keeps this class in a React context, so it cannot
+ * `Overlays-1csfaxv9.js` keeps this class in a React context, so it cannot
  * be imported on its own; the body below is a faithful transcription of the
  * recovered source. These tests pin the arithmetic a party depends on — a hidden
  * page takes no steps, a resume does not replay the hidden interval, and catch-up

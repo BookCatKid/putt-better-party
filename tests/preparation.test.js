@@ -63,9 +63,9 @@ const fingerprint = (directory) => {
 prepareTest('the prepared client exists and its entry modules are present', () => {
   expect(existsSync(prepared)).toBe(true);
   // The entry, one lazily loaded route, and the generated validator closure.
-  expect(existsSync(path.join(prepared, 'assets/index-DFMxt6BL.js'))).toBe(true);
-  expect(existsSync(path.join(prepared, 'assets/party._code-D3a-IB4-.js'))).toBe(true);
-  expect(existsSync(path.join(prepared, 'validation/specValidation-vqop-JBL.js'))).toBe(true);
+  expect(existsSync(path.join(prepared, 'assets/index-DLtiV-XW.js'))).toBe(true);
+  expect(existsSync(path.join(prepared, 'assets/party._code-CsVOfThW.js'))).toBe(true);
+  expect(existsSync(path.join(prepared, 'validation/sweep-DX6AasMU.js'))).toBe(true);
 });
 
 prepareTest('preparation writes no generated output into the immutable archive', () => {

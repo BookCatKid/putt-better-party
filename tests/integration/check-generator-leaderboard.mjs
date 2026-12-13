@@ -8,7 +8,7 @@ const client = await connect(
     (target) => target.type === 'page',
   ),
 );
-const runtime = '(await import("/assets/runtime-DL2fiDAQ.js"))';
+const runtime = '(await import("/assets/runtime-B1o-3aWy.js"))';
 const state = (condition) =>
   waitFor(
     client,
@@ -92,7 +92,8 @@ try {
   // The pool is the live community catalog, so only its shape is asserted.
   assert(Number(summary[1]) >= 3);
   console.log('PASS generator filters populate the real host playlist:', status);
-  await client.call('Page.navigate', { url: base + '/home' });
+  await client.evalJS('location.assign("/home")');
+  await waitFor(client, 'location.pathname==="/home" && !!document.querySelector("#create")');
 
   // Run an independent random party using actual WebSocket completion frames.
   // The fixture is isolated; no public leaderboard or upstream party is touched.

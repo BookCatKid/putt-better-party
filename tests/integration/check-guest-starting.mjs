@@ -62,7 +62,7 @@ try {
   console.log('PASS guest sees authoritative loading indication:', loadingMessage);
   await waitFor(
     client,
-    '(async()=>{let s=(await import("/assets/runtime-DL2fiDAQ.js")).E.state;return ["countdown","playing"].includes(s.phase)&&!document.querySelector(".bp-guest-starting")})()',
+    '(async()=>{let s=(await import("/assets/runtime-B1o-3aWy.js")).E.state;return ["countdown","playing"].includes(s.phase)&&!document.querySelector(".bp-guest-starting")})()',
     40000,
   );
   assert(
