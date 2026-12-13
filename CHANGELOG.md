@@ -32,17 +32,75 @@ alters room behaviour is at least a minor bump even if the diff is small.
 
 ## [Unreleased]
 
+No changes recorded after version 1.1.0 yet.
+
+## [1.1.0] — 2026-12-13
+
+This release collects the development since the first `1.0.0` baseline. It is
+**the first Git-tagged source release**; the November entry described a baseline
+but no `v1.0.0` tag or GitHub release was actually published. The public service
+continues to run the independent Better Party backend with putt.day's original
+physics and rendering engine.
+
 ### Added
 
-- The project is now licensed: independently authored code under
-  GPL-3.0-or-later (`LICENSE`), with `NOTICE` documenting that the archived
-  original client and the prepared client built from it are excluded.
+- The independently authored portions are licensed GPL-3.0-or-later, with a
+  separate `NOTICE` documenting the original client's excluded assets.
+- **Multiplayer options:** two-team play with independently scored teams; multi-
+  match tournaments with persistent standings; live per-player putt counts;
+  upcoming-course display; improved host controls, voting and spectators.
+- **Recorded match outcomes:** per-hole scorecards, downloadable results, bounded
+  match history, a public best-score leaderboard, individual posting/eligibility
+  indicators, and replay links associated with eligible leaderboard records.
+- **Shareable multiplayer replays:** the archived 3D scene and timeline now
+  replay moving course devices from recorded game-clock state. Recordings remain
+  available up to the archive's storage budget rather than expiring by age.
+- **Client compatibility:** the reviewed December 12 putt.day build, including
+  its 95 original base course pieces, 49 additional scenery model references,
+  shapes, water/lava zones and newer tile colors. The original course validator
+  checks the new fields without stripping them.
+- **Mobile UI:** a bottom-sheet lobby, direct Courses/Players/Rules/Settings
+  navigation, separated Browse/Playlist views with larger controls, and
+  collapsible in-game standings. New README images show real Mini Mountain play.
+- **Release and acceptance evidence:** a pinned-client diff inventory, browser
+  regressions, real macOS Safari / Echo Show Silk device acceptance notes, and
+  a source-only archive and full-asset deployment workflow with distinct rules.
+
+### Fixed
+
+- Explained why scores are ineligible, retained or not saved; classified storage
+  failures instead of falsely reporting a successful leaderboard post.
+- Expanded desktop in-game standings to fit player names up to twice the old
+  width, without hiding the course with the same large list on phones.
+- Removed the original preview's stroke/par HUD from the party lobby.
+- Rebound the independently authored multiplayer patches to the reorganized
+  December game modules; repaired 3D replays and the relocated moving-ball
+  component while retaining native gameplay physics.
+- Preserved roster, scoring and recoverable room settings across WebSocket
+  reconnections and server restarts. An interrupted match returns to lobby,
+  never resumes partially simulated physics.
+
+### Distribution and compatibility
+
+- The authored server remains GPL-3.0-or-later. The original putt.day client
+  assets are **not licensed by this project**; GitHub source archives omit them,
+  while the full Git clone and earlier history still contain them. Permission
+  for redistribution and modified hosting remains unresolved.
+- **Source-only releases cannot be installed by themselves.** Client preparation
+  still requires the exact reviewed original files from an authorized source.
+  Operators should use a full, authorized clone or deployment archive.
+- No client protocol or saved-room schema version bump. Version `1.1.0` is the
+  independent service's feature release; original upstream bundles are pinned
+  and cannot update implicitly.
+- The casual leaderboard is social, not cheat-proof: scores are client reported
+  and identified by display name. Experimental deterministic verification
+  remains outside `main` in deliberately unmerged PR #1.
 
 ## [1.0.0] — 2026-11-18
 
-The first tagged release. It is a snapshot of a codebase that had been developed
-against a backlog without version numbers, so the entry below groups what
-exists rather than pretending to be a diff from an earlier release.
+The original 1.0.0 development baseline was never tagged in Git. This section
+records the project as it stood on November 18, before later licensing and public
+deployment decisions; it is not a retrospective claim of a published release.
 
 ### Playing
 

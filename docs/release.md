@@ -1,167 +1,117 @@
-# Releasing
+# Releases and source distribution
 
-A release of this project is **source only**. That single constraint shapes
-everything below, because the archived original game client is tracked in Git and
-a naive `git archive` would put it in every artefact.
+Better Party's current service version is **1.1.0**, with the first Git tag
+`v1.1.0`. There was an earlier `1.0.0` development baseline in the
+changelog, **but no historical `v1.0.0` tag**. The service version is distinct
+from the WebSocket protocol and saved-room checkpoint format.
 
-## Why the client is excluded
+The original putt.day client is **not** covered by Better Party's
+GPL-3.0-or-later license. Its JavaScript, models, sounds and other files
+remain tracked in this public repository pending a decision about permission.
+The source archives described here are deliberately **source only**.
 
-`private-client/` holds 352 files: the original game client's bundles, models,
-textures, sounds and icons, each pinned by SHA-256 in `scripts/client-lock.json`.
-They are archived here for private development and are **not** licensed by this
-project.
+## Two different archives (do not confuse them)
 
-Because Git tracks them, `git archive HEAD` includes them. The count of entries
-under that prefix is not zero:
+| Archive                                             | Contains original client?                                 | Purpose                                                        |
+| --------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------- |
+| Public GitHub-generated source ZIP/tarball          | **No** from v1.1.0: `.gitattributes` uses `export-ignore` | Read/review Better Party's authored source                     |
+| Verified `release:archive` tar.gz                   | **No**; independently checks path and locked asset names  | Explicit versioned source artifact                             |
+| Trusted deployment tar stream (`deploy-archive.py`) | **Yes**; all reviewed original Git objects                | Deploy to an operator's authorized host, **never publish**     |
+| Full Git clone, including history                   | **Yes**, including copies committed before v1.1.0         | Existing repository checkout; not made safe by `export-ignore` |
 
-```
-$ git archive HEAD | tar -t | grep -c '^private-client/'
-287
-```
+**Archive exclusions do not solve the legal question.** Public clones,
+historical Git objects and a server hosting a modified client remain separate
+distribution and hosting questions. Get the upstream author's permission before
+treating a self-hosted public release as independently licensed.
 
-That is 352 files plus directory entries — a redistribution of material this
-project has no permission to publish. A release therefore has to exclude them
-deliberately, and then prove it did.
+The public source archive is **not installable by itself**. Client preparation
+requires the exact archived upstream originals corresponding to
+`scripts/client-lock.json`. The source release intentionally omits them and
+must fail `bun run prepare:client` when unpacked alone. Do not automatically
+switch to a newer upstream build: that would bypass the reviewed hashes,
+original binary analysis and patch-compatibility checks.
 
-## Building a release
+## Verify or build a source release
 
-```sh
-bun run release:check
-bun run release:archive --output dist/putt-better-party-1.0.0.tar.gz
-python3 scripts/release.py verify dist/putt-better-party-1.0.0.tar.gz
-```
-
-`release:check` does three things: it confirms the version metadata agrees with
-itself, builds an archive of `HEAD`, and inspects that archive for proprietary
-members. It is the command to run before tagging.
-
-`release:archive` repeats those checks and writes the file. `verify` checks an
-existing artefact, which is the useful command when someone hands you a tarball.
-
-### What the checks enforce
-
-| Check               | Refuses when                                                |
-| ------------------- | ----------------------------------------------------------- |
-| Version in manifest | `package.json` has no string `version` at `HEAD`            |
-| Changelog agreement | There is no `## [<version>]` heading                        |
-| Changelog order     | The newest released heading is not the current version      |
-| Tag match           | `--tag v1.2.3` disagrees with the manifest                  |
-| Clean metadata      | `package.json` or `CHANGELOG.md` differs from `HEAD`        |
-| Source only         | Any member is under `private-client/` or `web/`             |
-| Source only         | Any member's basename appears in `scripts/client-lock.json` |
-
-The last row is not redundant. Checking only the directory prefix would let a
-relocated original through, so the lock is consulted by basename as well. Both
-cases were verified to exit `1` with the offending path named.
-
-### Why metadata is read from the commit
-
-This started as a defect. The first version read `package.json` from the working
-tree while `git archive` built from `HEAD`, so an uncommitted bump to `1.0.1`
-passed the check while the artefact shipped `1.0.0`:
-
-```
-$ python3 scripts/release.py check          # working tree says 1.0.1
-ok: version 1.0.1 matches CHANGELOG.md
-$ tar -xzOf archive.tar.gz package.json | ...
-archive version: 1.0.0
-```
-
-A release describes a commit. Metadata is now read with `git show HEAD:...`, and
-a modified `package.json` or `CHANGELOG.md` is refused with the reason, because
-otherwise the commit you tested is not the commit you are shipping.
-
-## Reproducibility
-
-`git archive` of a fixed commit is byte-identical for a fixed pathspec. Measured
-across repeat runs and across working directories — the same `sha256` both times.
-
-Both the release workflow and the test suite rebuild the archive and compare
-hashes, rather than asserting reproducibility in prose. This page deliberately
-does not quote a hash or an entry count: both change with every commit, and a
-number copied into documentation is wrong the moment anyone commits. Run
-`bun run release:check` to see the current values.
-
-Two things are deliberately _not_ claimed. The archive is reproducible for a
-given commit and a given `git` implementation; nothing here pins the gzip
-implementation, so a different `git` could produce different bytes. And the
-**prepared client** is not reproducible in the same sense — it is generated from
-the archive by `prepare:client`, which is deterministic in its inputs but is
-rebuilt rather than shipped.
-
-## The archive cannot be installed on its own
-
-This is the honest consequence of excluding the client, and it is worth stating
-plainly rather than discovering after a download:
+All commands operate on **committed** Git objects, not speculative working-tree
+version metadata. After committing the version bump and changelog:
 
 ```sh
-$ tar -xzf putt-better-party-1.0.0.tar.gz -C unpacked
-$ cd unpacked && python3 scripts/prepare-client.py
-Missing archived asset: /assets/-admin.schedule-calendar-D0WXblcm.js; restore it from Git
-$ echo $?
-1
+bun run release:check --tag v1.1.0
+bun run release:archive --output dist/putt-better-party-1.1.0.tar.gz --tag v1.1.0
+python3 scripts/release.py verify dist/putt-better-party-1.1.0.tar.gz
 ```
 
-A source-only archive is **source**, not an installer. It carries the service, the
-patcher, the lock and the tests, but not the originals those depend on. To run it
-you need the full repository — which is what [installation](installation.md)
-describes.
+The verifier rejects any member inside `private-client/` or `web/`, **or**
+a relocated file whose basename is in the 352-file SHA-256 client lock.
+The script compares `HEAD:package.json` with `HEAD:CHANGELOG.md` and refuses
+uncommitted release-defining changes, a mismatched tag or an older released
+heading above the current version.
 
-CI asserts this failure on purpose, so the boundary cannot drift: if the archive
-ever started carrying the client, preview preparation would succeed and the check
-would fail instead of silently publishing a redistribution.
+For GitHub's automatically generated archives, the `.gitattributes` entries
+`private-client/ export-ignore` and `web/ export-ignore` perform the same
+top-level omission. The release tests verify that plain `git archive HEAD`
+excludes them. GitHub tag archives should be inspected separately after the
+tag is pushed. The attribute has **no effect** on `git clone`, and historical
+tags/revisions can still produce archives containing the old original files.
 
-## Versioning
+## Deploying a verified full checkout
 
-Version assignment is described in [CHANGELOG.md](../CHANGELOG.md). The short
-version, because it matters when cutting a release:
-
-- The **service** version lives in `package.json` and is reported at `/health`.
-- The **protocol** version (`2`) is separate and changes only when a frame changes
-  shape incompatibly.
-- The **checkpoint** version (`1`) is separate and changes only when the stored
-  room format breaks.
-
-A patch release touches neither of the latter. A minor release may add frames or
-settings while old clients and old checkpoints still work. A major release may
-require a new client or refuse an older checkpoint, and says so in its entry.
-
-## Cutting a release
+The Oracle production deployment needs both the independently authored server
+and the **exact pinned original client**. Before v1.1.0 it used
+`git archive HEAD`; that now correctly omits the client and is **not** a
+deployment artifact. Instead, an operator in possession of the full authorized
+checkout may stream every committed Git blob:
 
 ```sh
-# 1. Bump the version and add the changelog entry, then COMMIT both.
-#    An uncommitted bump is refused, because the archive is built from HEAD.
-
-# 2. Verify.
-bun run release:check --tag v1.0.0
-
-# 3. Build and confirm the artefact.
-bun run release:archive --output dist/putt-better-party-1.0.0.tar.gz --tag v1.0.0
-python3 scripts/release.py verify dist/putt-better-party-1.0.0.tar.gz
-
-# 4. Tag the commit the archive was built from.
-git tag v1.0.0
-git push origin main --tags
+sha=$(git rev-parse origin/main)
+set -o pipefail
+python3 scripts/deploy-archive.py "$sha" |
+  ssh oracle "python3 /home/ubuntu/better-party-deploy/deploy.py - $sha"
 ```
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`, which repeats every check
-on a clean checkout, rebuilds to compare hashes, confirms the unpacked archive
-cannot prepare a client, and uploads the tarball as a workflow artefact. It
-**publishes nothing publicly** — releases of this repository are private, for the
-same reason the repository is.
+The new tool uses Git's object database, not files in the working tree.
+Unlike the source archive, it includes **all 352 locked originals**, and the
+host-side deployer still checks their SHA-256 hashes when preparing the client.
+The stream is meant only for the user's authorized server. It is never uploaded
+as a GitHub artifact or release attachment.
 
-`bun run release:check` also runs on every push and pull request in `ci.yml`,
-because a version mismatch found at release time has already been merged.
+The host deployer backs up SQLite, prepares into a new release path, tests
+health, and can roll back the previous symlink. Do not use the source-only
+`release:archive` output in this production deployment.
 
-## What a release does not contain
+## Tags, CI and GitHub Releases
 
-- **The original client or any game asset.** The reason this page exists.
-- **A prepared `web/` build.** It is generated, and `prepare:client` rebuilds it.
-- **A database, log, recording or credential.** `.gitignore` covers these, and the
-  archive is built from committed content, so an untracked file cannot leak in.
+After passing the repo's `bun run check` and the relevant browser acceptance
+checks, tag the reviewed commit:
 
-## Related
+```sh
+git tag v1.1.0
+git push origin main v1.1.0
+```
 
-- [Installation](installation.md) for what is needed to actually run a release.
-- [Upgrading](upgrading.md) for what survives a version change, and rollback.
-- [Configuration](configuration.md) for the settings a deployment needs.
+`.github/workflows/release.yml` runs the metadata, hash, reproducibility and
+source-only checks on the tag and uploads only the verified source tarball as
+a **workflow artifact**, never the unlicensed client. It does not automatically
+publish a GitHub Release. A draft release can attach that same safe source-only
+artifact, clearly marked **not independently installable**. Publication of a
+runnable modified client remains contingent on upstream permission.
+
+On a manual workflow dispatch, no tag has been selected, so the workflow uses
+the committed package version without pretending `main` is a version tag.
+
+## Versioning guarantees and limitations
+
+- Service version: `package.json` (also reported by `/health`).
+- Protocol version: `2`, changes only for incompatible wire frames.
+- Checkpoint schema version: `1`, changes only when stored-room structure
+  becomes incompatible.
+- The original client stays pinned. Pushing a new service release never
+  silently downloads updated upstream code.
+- Source archive byte identity is verified for a fixed commit and Git build.
+  The prepared 3D client is generated from the pinned originals separately.
+
+See [installation](installation.md) for prerequisites and asset licensing,
+[upgrading](upgrading.md) for rollback, and
+[real-device acceptance](acceptance-2026-12-13.md) for observed browser and
+course compatibility.

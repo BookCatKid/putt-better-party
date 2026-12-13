@@ -10,8 +10,8 @@ import { readFileSync } from 'node:fs';
  *
  * The thing worth guarding is not that a tarball can be produced — it is that the
  * tarball carries **no proprietary client**. The original game client is tracked
- * in Git under `private-client/`, so a naive `git archive` puts 287 of its files
- * into every release artefact, and that would be a redistribution. These tests
+ * in Git under `private-client/`, but source archives now export-ignore all 352 originals. The release verifier
+ * independently refuses any original, including one moved to a different path. These tests
  * drive the real script and assert the refusal, not just the happy path.
  *
  * The version checks exist because the alternative is discovering, after
@@ -55,6 +55,46 @@ test('the manifest version and the changelog agree', () => {
   expect(result.code).toBe(0);
   expect(result.out).toContain(`version ${manifestVersion} matches CHANGELOG.md`);
 });
+
+test('GitHub-style source archives exclude the unlicensed original client', () => {
+  // `export-ignore` must protect *plain* git archives, not only our custom
+  // release tool. GitHub auto-generated tar/zip source archives use this path.
+  const result = spawnSync('bash', ['-lc', 'set -o pipefail; git archive HEAD | tar -tf -'], {
+    cwd: join(import.meta.dir, '..'),
+    encoding: 'utf8',
+    timeout: 30_000,
+  });
+  expect(result.status, result.stderr).toBe(0);
+  const members = result.stdout.split('\n').filter(Boolean);
+  expect(members.some((name) => name.startsWith('private-client/'))).toBe(false);
+  expect(members.some((name) => name.startsWith('web/'))).toBe(false);
+  expect(members.includes('scripts/client-lock.json')).toBe(true);
+});
+
+test('trusted deployment stream includes every original from the reviewed Git commit', () => {
+  // The production deployer needs the entire original client, so the public
+  // export-ignore rules must not accidentally break private host upgrades.
+  const result = spawnSync(
+    'bash',
+    ['-lc', 'set -o pipefail; python3 scripts/deploy-archive.py HEAD | tar -tf -'],
+    {
+      cwd: join(import.meta.dir, '..'),
+      encoding: 'utf8',
+      timeout: 90_000,
+    },
+  );
+  expect(result.status, result.stderr).toBe(0);
+  const members = new Set(result.stdout.split('\n').filter(Boolean));
+  expect(members.has('package.json')).toBe(true);
+  expect(members.has('src/server.ts')).toBe(true);
+  expect(members.has('scripts/client-lock.json')).toBe(true);
+  const archiveMembers = [...members].filter((entry) => entry.startsWith('private-client/'));
+  expect(archiveMembers).toHaveLength(
+    Object.keys(
+      JSON.parse(readFileSync(join(import.meta.dir, '..', 'scripts/client-lock.json'), 'utf8')),
+    ).length,
+  );
+}, 100_000);
 
 test('a tag that disagrees with the manifest is refused', () => {
   const result = run(['check', '--tag', 'v999.0.0']);

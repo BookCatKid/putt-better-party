@@ -71,7 +71,19 @@ retained in this repository, unlicensed by this project, so they survive upstrea
 updates; preparation verifies their SHA-256 hashes and builds the patched client
 entirely offline.
 
+**Release 1.1.0:** the public, source-only GitHub archives deliberately omit
+putt.day's archived client assets and cannot run without the exact reviewed
+originals. A full Git clone currently still includes them and the project does
+not have a license for their redistribution or modified hosting. See
+[release and permissions](docs/release.md) before repackaging or operating a new
+public copy.
+
 The [installation guide](docs/installation.md) covers exact versions, what each step does, the failure modes of client preparation, and how to verify a working install.
+
+Real-device acceptance: [Safari on macOS + physical Echo Show Silk, plus
+server restart recovery](docs/acceptance-2026-12-13.md). The report distinguishes
+verified gameplay from iPhone Safari and December hazard scenarios that still
+need an actual compatible device/course.
 
 ## Architecture
 

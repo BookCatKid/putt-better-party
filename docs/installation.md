@@ -1,8 +1,10 @@
 # Installation
 
 This guide takes a fresh clone to a running party, and states what each step
-requires. Everything here was run against a clean `git archive` of the repository
-with no `node_modules`, no `web/` and no `state/`.
+requires. The steps apply to a full Git clone containing the original client assets.
+A public source-only release archive intentionally excludes those assets and
+**cannot** prepare the game client without an authorized copy. The original
+client is not GPL-licensed by this project.
 
 ## What you need
 
@@ -100,20 +102,22 @@ lack it.
 
 Failure modes are deliberate and name the problem:
 
-| Situation                       | Result                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------- |
-| Archived file edited or missing | `Archived asset hash mismatch: /assets/date-D4dx3Sc1.js; restore it from Git`         |
-| `web/` absent or stale          | Startup fails: `Cannot find module '../../web/validation/specValidation-vqop-JBL.js'` |
-| Unlisted local file added       | Not included in the prepared client                                                   |
+| Situation                       | Result                                                                        |
+| ------------------------------- | ----------------------------------------------------------------------------- |
+| Archived file edited or missing | `Archived asset hash mismatch: /assets/date-D4dx3Sc1.js; restore it from Git` |
+| `web/` absent or stale          | Startup fails: `Cannot find module '../../web/validation/sweep-DX6AasMU.js'`  |
+| Unlisted local file added       | Not included in the prepared client                                           |
 
 Nothing is downloaded in any case, and no newer upstream release is silently
 substituted for the reviewed snapshot.
 
 ### If the pinned upstream files are no longer available
 
-A clone of this repository always carries the archive — `private-client/` is
-force-tracked, so upstream availability is irrelevant to installation; that is
-the point of pinning. The scenarios that remain:
+A full Git clone of this repository currently contains the archived client
+files, including the already-public Git history. GitHub-generated source
+archives after v1.1.0 deliberately omit those files via `export-ignore`. This
+packaging distinction does not resolve whether the upstream author authorizes
+redistribution or modified public hosting. The remaining scenarios are:
 
 - **The archive is absent** (a scrubbed or public export that cannot ship the
   proprietary client). `bun run prepare:client` exits 1 on the first missing
@@ -130,8 +134,8 @@ capture:client`, which re-downloads the snapshot from the live upstream.
   options are restore the archive from a clone or deploy host, or deliberately
   adopt the new upstream by updating the lock and re-proving every anchor.
 - **Do not "fix" this by vendoring assets elsewhere.** The originals belong to
-  their rights holders (see `NOTICE`); they are tracked only in this private
-  repository and must not be added to any public source tree.
+  their rights holders (see `NOTICE`); the upstream author has not granted this project redistribution rights;
+  keep the source-only public archive separate from the original client.
 
 ### First run
 

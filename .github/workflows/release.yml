@@ -1,13 +1,11 @@
 name: Release
 
 # Releases are **source only**. The archived original game client under
-# `private-client/` is tracked in Git, so a plain `git archive` would put 287 of its
-# files into every artefact - a redistribution this project has no permission to
-# make. The check below is therefore the important step, not the upload.
-#
-# There is deliberately no `release` step that publishes a binary. Anybody can
-# build the client from the archive with `bun run prepare:client`, and keeping the
-# client out of the artefact is what makes that the only way to get one.
+# The original putt.day client is unlicensed by this project. GitHub's source
+# archives now export-ignore its 352 pinned assets; this workflow independently
+# verifies that release archives exclude them. These are SOURCE-ONLY artifacts.
+# They cannot prepare a playable client without an authorized full checkout.
+# No job publishes a runnable client or a public GitHub Release.
 
 on:
   push:
@@ -34,7 +32,14 @@ jobs:
           python-version: '3.12'
 
       - name: Version agrees with the changelog and the tag
-        run: python3 scripts/release.py check --tag "${{ github.ref_name }}"
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            python3 scripts/release.py check --tag "$GITHUB_REF_NAME"
+          else
+            # Manual dispatch on main is not a tag and must not masquerade as one.
+            python3 scripts/release.py check
+          fi
 
       - name: Build the source-only archive
         run: python3 scripts/release.py archive --output dist/putt-better-party.tar.gz

@@ -7,8 +7,9 @@ import path from 'node:path';
  * Reproducible installation: the archive must be inside the clone.
  *
  * `private-client/` is listed in .gitignore yet force-tracked, which is how a
- * clean `git archive` or fresh clone still carries all 275 originals — the
- * property docs/installation.md promises. If someone un-tracks the archive
+ * a fresh full Git clone still carries all 352 originals — the contract the
+ * prepared game client requires. GitHub's source-only `git archive` deliberately
+ * omits them; see tests/release.test.js for that separate boundary. If someone un-tracks the archive
  * (or a path slips out of the index), `prepare:client` starts failing on
  * clean checkouts while local builds keep working — the worst kind of drift.
  *

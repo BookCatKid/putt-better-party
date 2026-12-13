@@ -1,2 +1,8 @@
 # Preserve the original bytes in the SHA-256-locked asset archive.
 private-client/** -text -diff
+
+# GitHub's generated source archives must not contain the original unlicensed
+# putt.day client. The Git repository and its history still contain these files;
+# export-ignore is archive hygiene, not a substitute for upstream permission.
+private-client/ export-ignore
+web/ export-ignore
