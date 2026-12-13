@@ -140,9 +140,17 @@ Screens that change print their differing-pixel share and write a `*-diff.png` h
 BASE=http://127.0.0.1:8801 bun run capture:screenshots
 ```
 
+To update **only the real in-game desktop and mobile screenshots** using the
+original default camera and the chosen public Mini Mountain course:
+
+```sh
+BASE=http://127.0.0.1:8801 BP_DEMO_ONLY=1 BP_DEMO_CAPTURE_MOBILE=1 BP_DEMO_DPR=1 \
+  bun run capture:screenshots
+```
+
 It drives a real prepared client against a real service: creates a party, joins three guests over the protocol, imports real public courses, opens both the mobile Browse and Playlist views, starts the round and captures the same hole again at 390px. The README also shows the mobile lobby without the preview engine’s gameplay HUD. Re-run it after an intentional UI change and commit the result; a stale screenshot is worse than none.
 
-A re-capture of an unchanged build produces byte-identical files, so a diff after a UI change shows only that change. Five things used to vary, and the script pins each one:
+The lobby and picker captures pin their original animation timestamps to keep unrelated frames out of UI diffs. In-game captures deliberately release that clock, allowing the original camera to settle into its natural gameplay position; no camera overrides or artificial gestures are applied. Those two images may therefore have genuine animation differences between runs. The demo uses the verified public Mini Mountain course rather than the first result in a changing catalog. Other run-varying values (such as the room code and displayed timers) are pinned so the README remains readable.
 
 - **Ball colours** come from the real join path: `/api/join` accepts the `ball` the entry screen saves in `localStorage`, so the host and each guest join with a palette entry instead of a random hue.
 - **The opening course** is drawn from the playlist by weighted vote. The playlist is narrowed to one course before the party starts, so the draw has a single possible outcome; the three-course playlist is still what the playlist shot shows.

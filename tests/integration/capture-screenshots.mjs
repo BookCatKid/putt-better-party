@@ -18,7 +18,7 @@
  *
  * Re-run it after an intentional UI change and commit the result.
  *
- * ## Why re-captures are byte-stable
+ * ## Why lobby/picker re-captures are byte-stable
  *
  * A documentation screenshot that changes on every re-run makes every diff
  * review worthless: a real UI change is then indistinguishable from the shot
@@ -31,23 +31,20 @@
  *    entry screen persists in `localStorage`, so the host gets a saved ball
  *    preference before it joins and each guest sends one with its join. The
  *    rendered colours are the registry's own palette values, not overrides.
- *  - **The opening course.** The first hole is drawn from the playlist by a
- *    weighted vote, so a three-course playlist dealt a different hole — and a
- *    different scene — on every run. The playlist is narrowed to one course
- *    before the party starts, which leaves the draw a single possible outcome
- *    while still running the normal vote path. The three-course playlist is
- *    still what the playlist screenshot shows.
- *  - **The animation clock.** The lobby backdrop and the in-game scene animate
- *    continuously, so two shots of the same screen never matched. Both
- *    `performance.now` and the timestamp handed to `requestAnimationFrame` are
- *    pinned before any application script runs, which leaves the renderer
- *    drawing the first frame of the real scene forever. It is the same geometry,
- *    camera, materials and lighting — just always at t=0. Pinning the frame
- *    timestamp matters separately: the course's moving obstacles are stepped
- *    from it, not from `performance.now`.
- *  - **The settling ball.** The render clock is pinned but the physics step is
- *    real, so the ball creeps its last fraction of a millimetre into the spawn
- *    point. A capture waits until its position has been unchanged for several
+ *  - **The opening course.** A specific verified public course, Mini Mountain,
+ *    is selected for the gameplay screenshot rather than the first listing in
+ *    a changing catalog. A single selected course leaves the original game's
+ *    vote path with one possible outcome. The separate playlist screenshot
+ *    still shows three actual public courses. The original camera is untouched.
+ *  - **The animation clock.** The lobby and playlist use a pinned original
+ *    render time so unrelated animation frames do not muddy UI diffs. Before
+ *    starting the round, the original animation clock is released so its own
+ *    camera can finish the native intro and settle into a usable gameplay view.
+ *    No camera offsets or simulated pointer input are applied. Gameplay shots
+ *    can therefore have small genuine scene-animation differences between runs.
+ *  - **The settling ball.** The live gameplay renderer and physics can keep
+ *    the ball moving briefly at the tee, so the capture waits for the ball to
+ *    finish its initial settling into the spawn point. A capture waits until its position has been unchanged for several
  *    consecutive samples before taking the frame.
  *  - **Per-run readings.** The room code is random characters from
  *    `/api/create`, and the hole clock and the HUD countdown are stopwatches
@@ -78,6 +75,9 @@ import { connect, waitFor, pause } from './cdp.mjs';
 const base = process.env.BASE || 'http://127.0.0.1:8789';
 const outputDir = process.env.SCREENSHOT_DIR || 'docs/screenshots';
 const debugging = 'http://127.0.0.1:9239';
+// The actual public community course used for the gameplay documentation.
+const demoCourseId = process.env.BP_DEMO_COURSE_ID || '4f14c028cf9942f9bdd200be072df04c';
+const demoOnly = process.env.BP_DEMO_ONLY === '1';
 
 mkdirSync(outputDir, { recursive: true });
 
@@ -86,21 +86,22 @@ const client = await connect(targets.find((entry) => entry.type === 'page'));
 const runtime = '(await import("/assets/runtime-B1o-3aWy.js"))';
 
 /**
- * Pin the animation clock for the whole document, before the application loads.
- *
- * A constant `performance.now` gives the engine's `THREE.Clock` a zero delta, so
- * the scene keeps drawing its first frame instead of advancing. The timestamp
- * handed to `requestAnimationFrame` is pinned as well: the course's moving
- * obstacles are stepped from that value rather than from `performance.now`, so
- * pinning only the latter still let a gate arm advance between two captures.
+ * Keep lobby/picker animations stable, then release the native animation clock
+ * before gameplay so the game's original camera can settle naturally. Merely
+ * freezing the first frame would sometimes leave foreground geometry in front
+ * of the camera. Nothing here repositions or edits the camera itself.
  */
-await client.call('Page.addScriptToEvaluateOnNewDocument', {
-  source: [
-    'performance.now = () => 0;',
-    'const requestFrame = window.requestAnimationFrame;',
-    'window.requestAnimationFrame = (callback) => requestFrame.call(window, () => callback(0));',
-  ].join('\n'),
-});
+if (!demoOnly) {
+  await client.call('Page.addScriptToEvaluateOnNewDocument', {
+    source: [
+      'const bpNativeNow = performance.now.bind(performance);',
+      'const bpNativeFrame = window.requestAnimationFrame.bind(window);',
+      'window.__bpCaptureClock = {frozen:true,origin:0,release(){this.origin=bpNativeNow();this.frozen=false}};',
+      'performance.now = () => window.__bpCaptureClock.frozen ? 0 : Math.max(0,bpNativeNow()-window.__bpCaptureClock.origin);',
+      'window.requestAnimationFrame = callback => bpNativeFrame(time => callback(window.__bpCaptureClock.frozen ? 0 : Math.max(0,time-window.__bpCaptureClock.origin)));',
+    ].join('\n'),
+  });
+}
 
 /**
  * Fixed readings for the values no product path can pin: the random room code
@@ -158,7 +159,7 @@ const viewport = (width, height, mobile = width < 700) =>
   client.call('Emulation.setDeviceMetricsOverride', {
     width,
     height,
-    deviceScaleFactor: 2,
+    deviceScaleFactor: Number(process.env.BP_DEMO_DPR ?? 2),
     mobile,
   });
 
@@ -172,9 +173,8 @@ const click = (label) =>
 /**
  * Wait until the ball has come to rest at the spawn point.
  *
- * The render clock is pinned, but the physics step is driven by real time, so
- * the ball settles its last fraction of a millimetre over the first moment of a
- * hole. Two captures taken a frame apart therefore showed the ball at slightly
+ * The native game clock runs during gameplay; the physics engine settles
+ * the ball its last fraction of a millimetre over the first moment of a hole. Two captures taken a frame apart therefore showed the ball at slightly
  * different heights — the largest remaining diff in the in-game shots. The
  * threshold is deliberately far below a subpixel at 2x DPR, and it must hold
  * for several consecutive samples, because the capture happens a moment after
@@ -239,6 +239,9 @@ const waitForThumbnails = () =>
   );
 
 const shoot = async (file) => {
+  if (demoOnly && !file.startsWith('in-game')) {
+    return;
+  }
   // Font shaping and the level's first frames are not instant; a shot taken too
   // early shows a half-drawn scene.
   await pause(900);
@@ -255,7 +258,7 @@ const shoot = async (file) => {
   // moment between the compositor taking the frame and this check reading it
   // back, so capture, verify, and retake rather than trusting one attempt.
   for (let attempt = 0; attempt < 6; attempt++) {
-    const shot = await client.call('Page.captureScreenshot', { format: 'png' });
+    const shot = await client.call('Page.captureScreenshot', { format: 'png' }, 60000);
     if (await readingsPinned()) {
       writeFileSync(join(outputDir, file), Buffer.from(shot.data, 'base64'));
       console.log('captured', join(outputDir, file));
@@ -322,85 +325,112 @@ try {
   await shoot('lobby-mobile.png');
   await viewport(1280, 800, false);
 
-  /* Build a playlist from real public courses. */
-  const catalog = await fetch(base + '/api/catalog?sort=top').then((response) => response.json());
-  // The newest listing can include a course the pinned validator refuses, so the
-  // shot uses the highest-rated page and skips anything that will not import.
+  // Omit the image-heavy picker for candidate gameplay screenshots only.
   const chosen = [];
-  for (const hole of catalog.holes) {
-    const status = await client.evalJS(
+  if (!demoOnly) {
+    /* Build a playlist from real public courses. */
+    const catalog = await fetch(base + '/api/catalog?sort=top').then((response) => response.json());
+    // The newest listing can include a course the pinned validator refuses, so the
+    // shot uses the highest-rated page and skips anything that will not import.
+    for (const hole of catalog.holes) {
+      const status = await client.evalJS(
+        '(async()=>{const s=' +
+          runtime +
+          '.E.state;const response=await fetch("/api/import",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:s.code,uid:s.self.uid,session:s.self.session,host:sessionStorage.getItem("bp.host."+s.code),id:' +
+          JSON.stringify(hole.id) +
+          '})});return response.status})()',
+        30000,
+      );
+      if (status === 200) {
+        chosen.push(hole.id);
+      }
+      if (chosen.length === 3) {
+        break;
+      }
+    }
+    if (chosen.length === 0) {
+      throw Error('no catalog course could be imported for the playlist screenshot');
+    }
+    await client.evalJS(
+      '(async()=>{const r=' +
+        runtime +
+        ';r.D({mapSource:"picked",selectedHoleIds:' +
+        JSON.stringify(chosen) +
+        '})})()',
+    );
+    await waitFor(
+      client,
       '(async()=>{const s=' +
         runtime +
-        '.E.state;const response=await fetch("/api/import",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:s.code,uid:s.self.uid,session:s.self.session,host:sessionStorage.getItem("bp.host."+s.code),id:' +
-        JSON.stringify(hole.id) +
-        '})});return response.status})()',
-      30000,
+        '.E.state;return s.config.mapSource==="picked"&&s.config.selectedHoleIds?.length===' +
+        String(chosen.length) +
+        '})()',
+      45000,
     );
-    if (status === 200) {
-      chosen.push(hole.id);
-    }
-    if (chosen.length === 3) {
-      break;
-    }
+    await waitFor(
+      client,
+      '[...document.querySelectorAll("button")].some(b=>b.textContent==="Edit playlist")',
+      25000,
+    );
+    await click('Edit playlist');
+    await waitFor(client, 'document.querySelectorAll(".bp-catalog-scroll li").length>0', 45000);
+    await shoot('playlist.png');
+    await viewport(390, 844);
+    await shoot('browse-mobile.png');
+    await client.evalJS(
+      'document.querySelector(".bp-picker-mobile-nav button:nth-child(2)").click()',
+    );
+    await waitFor(
+      client,
+      'document.querySelector(".bp-playlist-dialog")?.dataset.mobilePane==="playlist"',
+    );
+    await shoot('playlist-mobile.png');
+    await viewport(1280, 800, false);
+    await click('Done');
+    // The picker covers the lobby, so the next shot is only the intended screen
+    // once it is gone.
+    await waitFor(client, '!document.querySelector(".bp-catalog-scroll")', 15000);
   }
-  if (chosen.length === 0) {
-    throw Error('no catalog course could be imported for the playlist screenshot');
-  }
-  await client.evalJS(
-    '(async()=>{const r=' +
-      runtime +
-      ';r.D({mapSource:"picked",selectedHoleIds:' +
-      JSON.stringify(chosen) +
-      '})})()',
+
+  // Choose a specific approved public course. The default game camera, camera
+  // controls, position and renderer are left entirely untouched.
+  const available = await Promise.all(
+    ['top', 'trending'].map((sort) =>
+      fetch(base + '/api/catalog?sort=' + sort).then((res) => res.json()),
+    ),
   );
-  await waitFor(
-    client,
+  if (
+    !chosen.includes(demoCourseId) &&
+    !available.some((listing) => listing.holes.some((hole) => hole.id === demoCourseId))
+  ) {
+    throw Error('The chosen demo course is not in the current public top/trending catalog');
+  }
+  const imported = await client.evalJS(
     '(async()=>{const s=' +
       runtime +
-      '.E.state;return s.config.mapSource==="picked"&&s.config.selectedHoleIds?.length===' +
-      String(chosen.length) +
-      '})()',
-    45000,
+      '.E.state;const response=await fetch("/api/import",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:s.code,uid:s.self.uid,session:s.self.session,host:sessionStorage.getItem("bp.host."+s.code),id:' +
+      JSON.stringify(demoCourseId) +
+      '})});return {status:response.status,body:await response.json()}})()',
+    30000,
   );
-  await waitFor(
-    client,
-    '[...document.querySelectorAll("button")].some(b=>b.textContent==="Edit playlist")',
-    25000,
-  );
-  await click('Edit playlist');
-  await waitFor(client, 'document.querySelectorAll(".bp-catalog-scroll li").length>0', 45000);
-  await shoot('playlist.png');
-  await viewport(390, 844);
-  await shoot('browse-mobile.png');
-  await client.evalJS(
-    'document.querySelector(".bp-picker-mobile-nav button:nth-child(2)").click()',
-  );
-  await waitFor(
-    client,
-    'document.querySelector(".bp-playlist-dialog")?.dataset.mobilePane==="playlist"',
-  );
-  await shoot('playlist-mobile.png');
-  await viewport(1280, 800, false);
-  await click('Done');
-  // The picker covers the lobby, so the next shot is only the intended screen
-  // once it is gone.
-  await waitFor(client, '!document.querySelector(".bp-catalog-scroll")', 15000);
-
-  // The opening hole is drawn from the playlist by a weighted vote, so three
-  // courses give a different hole — and a different scene — on every run.
-  // Narrowing the playlist to one course before starting leaves the draw with a
-  // single outcome: the vote still opens and resolves through the normal path,
-  // it just cannot pick anything else. The playlist screenshot above already
-  // shows the full three-course list.
+  if (imported.status !== 200) {
+    throw Error('Demo course import failed: ' + JSON.stringify(imported));
+  }
+  console.log('Game screenshot course: ' + imported.body.title);
   await client.evalJS(
     '(async()=>{const r=' +
       runtime +
       ';r.D({mapSource:"picked",selectedHoleIds:' +
-      JSON.stringify([chosen[0]]) +
+      JSON.stringify([demoCourseId]) +
       '})})()',
   );
 
-  /* Start the party and wait for the hole itself. */
+  /* Let the real camera move to its built-in default gameplay position. */
+  if (demoOnly) {
+    await client.evalJS('(async()=>{const r=' + runtime + ';r.D({timerMs:300000})})()');
+  } else {
+    await client.evalJS('window.__bpCaptureClock.release()');
+  }
   await click('Start party');
   await waitFor(
     client,
@@ -411,12 +441,17 @@ try {
       '.m.state;return s.phase==="playing"&&g.phase==="aiming"})()',
     120000,
   );
+  // Give the native intro/follow camera time to reach its resting view.
+  // Do not reposition it or change the original camera controls.
+  await pause(3800);
   await shoot('in-game.png');
 
   /* The same hole on a phone, to show the layout holds up. */
   await viewport(390, 844);
   await pause(1200);
-  await shoot('in-game-mobile.png');
+  if (!demoOnly || process.env.BP_DEMO_CAPTURE_MOBILE === '1') {
+    await shoot('in-game-mobile.png');
+  }
 } finally {
   for (const guest of guests) {
     guest.close();

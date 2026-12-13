@@ -35,12 +35,12 @@ Captured from this service with the real prepared client, a real public catalog 
 real players joined over the protocol. Re-capture them after an intentional UI
 change with `bun run capture:screenshots` (see [development](docs/development.md)).
 
-|                                                   |                                            |
-| ------------------------------------------------- | ------------------------------------------ |
-| ![Home screen](docs/screenshots/home.png)         | ![Party lobby](docs/screenshots/lobby.png) |
-| Create or join a party                            | Host lobby with player and match settings  |
-| ![Playlist editor](docs/screenshots/playlist.png) | ![In game](docs/screenshots/in-game.png)   |
-| Curate community-hole playlists                   | Multiplayer round in progress              |
+|                                                   |                                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------------- |
+| ![Home screen](docs/screenshots/home.png)         | ![Party lobby](docs/screenshots/lobby.png)                          |
+| Create or join a party                            | Host lobby with player and match settings                           |
+| ![Playlist editor](docs/screenshots/playlist.png) | ![Mini Mountain multiplayer gameplay](docs/screenshots/in-game.png) |
+| Curate community-hole playlists                   | Mini Mountain with the original game camera                         |
 
 **On phones** — the lobby uses a compact bottom sheet with Courses, Players,
 Rules and Settings sections. The playlist editor separates browsing from the
@@ -50,7 +50,7 @@ selected course list, and the in-game standings expand only when needed.
   <img src="docs/screenshots/lobby-mobile.png" alt="Compact mobile party lobby" width="215">
   <img src="docs/screenshots/browse-mobile.png" alt="Mobile course browser" width="215">
   <img src="docs/screenshots/playlist-mobile.png" alt="Mobile selected playlist controls" width="215">
-  <img src="docs/screenshots/in-game-mobile.png" alt="Mobile round with compact standings" width="215">
+  <img src="docs/screenshots/in-game-mobile.png" alt="Mini Mountain gameplay on mobile with compact standings" width="215">
 </p>
 
 ## Getting started
