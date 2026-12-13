@@ -154,9 +154,13 @@ def registry_media(files):
             )
         )
         key = logical(name)
-        if key == "registry.js":
+        # The piece registry moved from registry.js to hazard.js, while the
+        # decoration catalog moved from courseEventRuntime.js to Decor.js.
+        # Both versions resolve filenames dynamically, so literal URL scans
+        # cannot discover their assets without interpreting the tables.
+        if key in {"registry.js", "hazard.js"}:
             paths.update("/models/minigolf/" + m for m in re.findall(r"\x60([\w./-]+\.glb)\x60", s))
-        if key == "courseEventRuntime.js":
+        if key in {"courseEventRuntime.js", "Decor.js"}:
             for a, b, v in re.findall(r'(?:\b([\w-]+)|"([\w-]+)"):\x60([\w./-]+\.glb)\x60', s):
                 paths.add(
                     "/models/"
@@ -175,8 +179,9 @@ def registry_media(files):
                     + "/"
                     + v
                 )
-        if key == "GameRoot.js":
-            # Discover the table feeding the original sound preload loop.
+        if key in {"GameRoot.js", "audio.js"}:
+            # Discover the table feeding the sound preload loop. The newer
+            # client moved it into a standalone audio.js module.
             for m in re.finditer(r"\{(?:[\w-]+:\d+,?){5,}\}", s):
                 table = dict(re.findall(r"([\w-]+):(\d+)", m.group()))
                 if {"putt", "bounce", "hole"}.issubset(table):
