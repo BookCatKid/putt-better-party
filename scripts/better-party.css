@@ -1312,6 +1312,18 @@ body:has(> #app) {
 }
 .bp-player-leaderboard-result[data-status='error'] {
   color: #fde68a;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 190px;
+  min-width: 0;
+  white-space: normal;
+}
+.bp-player-leaderboard-reason {
+  flex: 0 0 100%;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: right;
 }
 .bp-player-leaderboard-result > :first-child {
   font-size: 12px;

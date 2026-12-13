@@ -328,11 +328,48 @@ test('failed writes are explicitly marked not saved, never posted', () => {
   db.exec('DROP TABLE party_best_scores');
   try {
     expect(() => board.record(room)).toThrow();
-    expect(leaderboardSaveFailed(room)).toMatchObject([
-      { status: 'error', detail: expect.stringContaining('could not save') },
+    expect(
+      leaderboardSaveFailed(room, new Error('no such table: party_best_scores')),
+    ).toMatchObject([
+      { status: 'error', detail: expect.stringContaining('Server database error') },
     ]);
+    for (const [error, detail] of [
+      ['database or disk is full', 'Server storage is full.'],
+      ['SQLITE_FULL', 'Server storage is full.'],
+      ['database is locked', 'Leaderboard database is busy.'],
+      ['SQLITE_READONLY', 'Leaderboard database is read-only.'],
+      ['disk I/O error', 'Server storage I/O error.'],
+    ]) {
+      expect(leaderboardSaveFailed(room, new Error(error))[0].detail).toBe(detail);
+    }
   } finally {
     db.close();
+    room.dispose();
+  }
+});
+
+test('a database failure does not disguise an ineligible player as a failed save', () => {
+  const room = finalized('Finisher', 2, 100);
+  const nonFinisher = room.issue('Timed out');
+  room.players.set(nonFinisher.uid, { ...nonFinisher, participated: true });
+  room.roundHistory[0].rows.push({
+    uid: nonFinisher.uid,
+    strokes: 3,
+    timeMs: 100,
+    status: 'timeout',
+  });
+  room.roundHistory[1].rows.push({
+    uid: nonFinisher.uid,
+    strokes: 2,
+    timeMs: 100,
+    status: 'holed',
+  });
+  try {
+    expect(leaderboardSaveFailed(room, new Error('database or disk is full'))).toMatchObject([
+      { name: 'Finisher', status: 'error', detail: 'Server storage is full.' },
+      { name: 'Timed out', status: 'ineligible', detail: 'Timed out on at least one hole.' },
+    ]);
+  } finally {
     room.dispose();
   }
 });

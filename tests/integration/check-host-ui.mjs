@@ -142,6 +142,19 @@ try {
       ).includes(label),
     );
   }
+  await client.evalJS(
+    '(async()=>{const store=(await import("/assets/runtime-DL2fiDAQ.js")).E;store.setState(s=>({...s,leaderboardResults:s.leaderboardResults.map(result=>({...result,status:"error",detail:"Server storage is full."}))}))})()',
+  );
+  await waitFor(
+    client,
+    'document.querySelector(".bp-player-leaderboard-reason")?.textContent === "Server storage is full."',
+  );
+  assert(
+    (
+      await client.evalJS('document.querySelector(".bp-player-leaderboard-result").textContent')
+    ).includes('Not saved'),
+    'The failure reason must be visible without hovering over the leaderboard result',
+  );
   console.log('PASS host end through UI');
 } finally {
   console.log(

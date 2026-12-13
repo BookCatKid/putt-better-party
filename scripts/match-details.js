@@ -885,6 +885,13 @@ function BpPlayerLeaderboardResult({ uid }) {
     [
       BetterPartyReact.createElement('span', { key: 'icon', 'aria-hidden': true }, symbol),
       BetterPartyReact.createElement('span', { key: 'label', 'aria-hidden': true }, label),
+      result.status === 'error'
+        ? BetterPartyReact.createElement(
+            'span',
+            { key: 'reason', className: 'bp-player-leaderboard-reason' },
+            result.detail,
+          )
+        : null,
     ],
   );
 }

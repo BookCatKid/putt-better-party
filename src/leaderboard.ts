@@ -104,14 +104,34 @@ function leaderboardParticipants(room: Room) {
     .map(({ uid, name }) => ({ uid, name }));
 }
 
-/** A failed database transaction must not be described as a valid saved score. */
-export function leaderboardSaveFailed(room: Room): LeaderboardResult[] {
-  return leaderboardParticipants(room).map(({ uid, name }) => ({
-    uid,
-    name,
-    status: 'error',
-    detail: 'The leaderboard could not save this match.',
-  }));
+/** Do not expose arbitrary database errors to players, but identify known failures. */
+function leaderboardFailureDetail(error: unknown): string {
+  const message =
+    error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+  if (message.includes('database or disk is full') || message.includes('sqlite_full')) {
+    return 'Server storage is full.';
+  }
+  if (message.includes('database is locked') || message.includes('sqlite_busy')) {
+    return 'Leaderboard database is busy.';
+  }
+  if (message.includes('readonly') || message.includes('read-only')) {
+    return 'Leaderboard database is read-only.';
+  }
+  if (message.includes('disk i/o error') || message.includes('sqlite_ioerr')) {
+    return 'Server storage I/O error.';
+  }
+  return 'Server database error; the exact cause is unavailable.';
+}
+
+/** A failed transaction rolls back qualifying scores; ineligible players stay ineligible. */
+export function leaderboardSaveFailed(room: Room, error: unknown): LeaderboardResult[] {
+  const qualified = new Set(eligibleScores(room).map((score) => score.uid));
+  const detail = leaderboardFailureDetail(error);
+  return leaderboardParticipants(room).map(({ uid, name }) =>
+    qualified.has(uid)
+      ? { uid, name, status: 'error', detail }
+      : { uid, name, status: 'ineligible', detail: ineligibleReason(room, uid) },
+  );
 }
 
 function ineligibleReason(room: Room, uid: string): string {

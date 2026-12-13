@@ -62,9 +62,18 @@ const onFinalize = (room: Room) => {
   try {
     return leaderboard.record(room);
   } catch (error) {
-    console.error('Could not record leaderboard result:', errorMessage(error));
-    logEvent('leaderboard_record_failed', { room: room.code });
-    return leaderboardSaveFailed(room);
+    const outcomes = leaderboardSaveFailed(room, error);
+    console.error(
+      `Could not record leaderboard result (room ${room.code}, match ${room.matchId}): ${errorMessage(error)}`,
+    );
+    logEvent('leaderboard_record_failed', {
+      room: room.code,
+      matchId: room.matchId,
+      holes: room.roundHistory.length,
+      qualifyingPlayers: outcomes.filter((outcome) => outcome.status === 'error').length,
+      detail: outcomes.find((outcome) => outcome.status === 'error')?.detail,
+    });
+    return outcomes;
   }
 };
 const rooms = store.load(courseIndex, { prepareMatch, loadMap, onFinalize, onReplayRound });

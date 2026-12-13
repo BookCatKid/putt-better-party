@@ -102,6 +102,17 @@ Course names are visible under each hole number rather than only in a hover titl
 because a phone has no hover. The table scrolls horizontally with the player-name
 column pinned, so a long playlist stays readable.
 
+**Leaderboard writes** happen only when a match finishes. Each qualifying player
+receives `Posted` if SQLite committed a new personal best or `Best kept` if an equal
+or better record already exists. Players who did not qualify remain `Ineligible`,
+with their own reason, even if another player's leaderboard write fails. SQLite
+commits the qualifying scores as one transaction; a failed transaction marks only
+those qualifying scores `Not saved`. The final board shows a specific failure
+reason directly under that label, without requiring hover, for storage exhaustion,
+a busy or read-only database, and I/O errors. Unknown failures are identified as
+server database errors without leaking raw database messages to players. The
+server log records the match ID and room code for later investigation.
+
 **Rematch** starts a new match with a new `matchId`; the previous rounds stay in
 `roundHistory`, and a restart of the same course keeps the current match identity.
 
