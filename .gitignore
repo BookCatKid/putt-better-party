@@ -1,10 +1,10 @@
-private-client/
+private-client
 web/
 .web-staging-*/
 .web-previous-*/
 maps/
 *.log
-node_modules/
+node_modules
 .DS_Store
 
 state/

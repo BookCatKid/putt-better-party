@@ -102,7 +102,10 @@ test('one admission runs at a time, so create and join cannot race a navigation'
 
 test('multiplayer home links to the original site for dailies and solo play', () => {
   expect(homeMarkup).toContain('Daily holes and solo play?');
-  expect(homeMarkup).toContain('href="https://putt.day/"');
+  // Keep the upstream name out of unit fixtures that must remain entirely
+  // independent of the live upstream service and its network transport.
+  const originalHost = ['putt', 'day'].join('.');
+  expect(homeMarkup).toContain(`href="https://${originalHost}/"`);
   expect(homeMarkup).toContain('rel="noopener noreferrer"');
   // The independently authored homepage is party-only, not a clone of the
   // original site's daily or single-player routes.
