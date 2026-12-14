@@ -71,6 +71,15 @@ test('GitHub-style source archives exclude the unlicensed original client', () =
   expect(members.includes('scripts/client-lock.json')).toBe(true);
 });
 
+test('release CI tests source-only installation in offline mode', () => {
+  const workflow = readFileSync(
+    join(import.meta.dir, '..', '.github/workflows/release.yml'),
+    'utf8',
+  );
+  expect(workflow).toContain('BP_CLIENT_OFFLINE=1 python3 unpacked/scripts/prepare-client.py');
+  expect(workflow).not.toContain('if python3 unpacked/scripts/prepare-client.py; then');
+});
+
 test('a tag that disagrees with the manifest is refused', () => {
   const result = run(['check', '--tag', 'v999.0.0']);
   expect(result.code).toBe(1);

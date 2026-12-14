@@ -1,11 +1,9 @@
 name: Release
 
-# Releases are **source only**. The archived original game client under
-# The original putt.day client is unlicensed by this project. GitHub's source
-# archives now export-ignore its 352 pinned assets; this workflow independently
-# verifies that release archives exclude them. These are SOURCE-ONLY artifacts.
-# They cannot prepare a playable client without an authorized full checkout.
-# No job publishes a runnable client or a public GitHub Release.
+# Releases contain only independently authored source and the fixed SHA-256
+# manifest, never the original putt.day client. Online installation is supposed
+# to download exactly pinned upstream originals, so the archive's absence check
+# MUST run offline. Nothing here publishes a prepared client or its assets.
 
 on:
   push:
@@ -60,14 +58,16 @@ jobs:
           echo "second: $second"
           test "$first" = "$second"
 
-      - name: Build the client from the archive
+      - name: Verify archive needs client download when cache is empty
         run: |
           mkdir -p unpacked
           tar -xzf dist/putt-better-party.tar.gz -C unpacked
-          # The archive must not carry the client, so preparation must fail here
-          # with a clear reason instead of serving an incomplete build.
-          if python3 unpacked/scripts/prepare-client.py; then
-            echo 'preparation succeeded, but the archive should not carry the originals'
+          # The source archive must carry neither cached nor prepared originals.
+          # A normal online install is expected to succeed by fetching the exact
+          # version. Enforce offline mode so CI never downloads upstream merely
+          # to check the source distribution boundary.
+          if BP_CLIENT_OFFLINE=1 python3 unpacked/scripts/prepare-client.py; then
+            echo 'Offline preparation succeeded: the source archive is not source-only'
             exit 1
           fi
 
