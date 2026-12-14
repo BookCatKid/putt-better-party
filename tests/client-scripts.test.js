@@ -12,7 +12,7 @@ import {
 /**
  * The standalone browser scripts are authored as TypeScript.
  *
- * Three pages - the home screen, the leaderboard and the admin dashboard - load
+ * The home screen, leaderboard and admin dashboard load
  * their own scripts rather than the pinned client. They were plain `.js` with no
  * type checking at all; they are now `.ts` under the same strict settings as the
  * backend. Browsers cannot run TypeScript, so `src/client-scripts.ts` strips the
@@ -34,6 +34,13 @@ test('every declared script exists as TypeScript and no stale .js copy remains',
     expect(existsSync(path.join(scriptsDirectory, asset))).toBe(false);
     expect(source.endsWith('.ts')).toBe(true);
     expect(asset.endsWith('.js')).toBe(true);
+  }
+});
+
+test('container image includes all the browser script sources', () => {
+  const dockerfile = readFileSync(path.join(root, 'Dockerfile'), 'utf8');
+  for (const { source } of CLIENT_SCRIPTS) {
+    expect(dockerfile).toContain('scripts/' + source);
   }
 });
 

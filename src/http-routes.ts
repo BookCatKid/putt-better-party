@@ -74,7 +74,7 @@ export interface HttpContext {
 }
 
 const html =
-  '<!doctype html><html lang="en" class="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Party · Better Party</title><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="stylesheet" href="/assets/styles-DyWsVqf1.css"><body class="bp-page"><div id="app"></div><script type="module" src="/assets/index-DLtiV-XW.js"></script></body></html>';
+  '<!doctype html><html lang="en" class="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Party · Better Party</title><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="stylesheet" href="/assets/styles-DyWsVqf1.css"><body class="bp-page"><div id="app"></div><script src="/assets/bp-browser-compat.js"></script><script type="module" src="/assets/index-DLtiV-XW.js"></script></body></html>';
 
 /**
  * One page of the leaderboard, with a replay link only where one still exists.
@@ -284,6 +284,7 @@ export function createHttpHandler(context: HttpContext) {
       }
       if (
         pathname === '/admin.js' ||
+        pathname === '/assets/bp-browser-compat.js' ||
         pathname === '/assets/bp-home.js' ||
         pathname === '/assets/bp-leaderboard.js'
       ) {

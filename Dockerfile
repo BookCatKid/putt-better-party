@@ -36,9 +36,9 @@ COPY package.json ./
 # every import is either relative or a `bun:`/`node:` builtin, which the runtime
 # provides; there is no dependency install step at all.
 COPY src ./src
-# Three authored TypeScript scripts are transpiled by the server at request time,
-# so the sources have to be present but their output must not be generated here.
-COPY scripts/home.ts scripts/leaderboard.ts scripts/admin.ts ./scripts/
+# All four handwritten browser scripts are transpiled at request time.
+# Their TypeScript sources must be present in the runtime image.
+COPY scripts/browser-compat.ts scripts/home.ts scripts/leaderboard.ts scripts/admin.ts ./scripts/
 COPY scripts/container-health.js ./scripts/
 # The prepared client is a mount point, never image content. Creating it empty
 # means a misconfigured run fails loudly at the first asset request rather than

@@ -1,18 +1,15 @@
 /**
- * The three standalone browser scripts are authored as TypeScript.
+ * Transpile and serve the four handwritten browser scripts from TypeScript.
+ * The home, leaderboard, and admin pages use separate ES modules; the fourth
+ * script establishes WebCrypto compatibility before the pinned client runs.
  *
- * They are not snippets spliced into the pinned client - they are whole pages'
- * worth of behaviour loaded by their own `<script type="module">` tags - so they
- * can be real `.ts` and type-checked by the same strict configuration as the
- * backend. The browsers still need JavaScript, so this module is the one place
- * that strips the types, and the running server uses it. Generating the JavaScript
- * into the repository instead would mean a build artifact that can drift from its
- * source.
+ * The compatibility script is classic (and scoped in an IIFE) because it must
+ * execute before the client's module graph, even on an HTTP LAN origin. Page
+ * scripts stay modules to avoid collisions. Imports are prohibited because
+ * there is no bundler and a browser would fail to resolve them.
  *
- * They are modules rather than classic scripts so each page gets its own scope:
- * as classic scripts they would share one global namespace and their helper names
- * would collide. Nothing may be imported, though, because there is no bundler here
- * and a bare import would 404 in the browser. That is asserted rather than assumed.
+ * These generated JavaScript assets are served directly rather than written
+ * to Git, so they cannot drift from their TypeScript sources.
  */
 
 import path from 'node:path';
@@ -26,6 +23,7 @@ export interface ClientScript {
 }
 
 export const CLIENT_SCRIPTS: readonly ClientScript[] = [
+  { source: 'browser-compat.ts', asset: 'bp-browser-compat.js' },
   { source: 'home.ts', asset: 'bp-home.js' },
   { source: 'leaderboard.ts', asset: 'bp-leaderboard.js' },
   { source: 'admin.ts', asset: 'admin.js' },

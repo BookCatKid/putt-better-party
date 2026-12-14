@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { assetCacheControl } from '../src/request-guards.js';
+import { CLIENT_SCRIPTS } from '../src/client-scripts.js';
 
 /**
  * Local static serving: generated assets and server HTML must use matching
@@ -12,22 +13,28 @@ const root = path.resolve(import.meta.dir, '..');
 const lock = JSON.parse(readFileSync(path.join(root, 'scripts/client-lock.json'), 'utf8'));
 const routesSource = readFileSync(path.join(root, 'src/http-routes.ts'), 'utf8');
 
-test('the HTML shell only ever references lock-pinned asset names', () => {
+test('the HTML shell references only pinned client assets or declared browser scripts', () => {
   // The party page hardcodes the entry chunk and stylesheet. Both must name a
   // pinned file, or the served HTML and the prepared assets disagree about
   // which build exists — the "matching versions" requirement. Only the `html`
-  // literal is checked: authored bp-*.js are served unpinned by design.
+  // literal is checked: standalone TypeScript browser scripts are served
+  // unpinned by design, but must be registered with ClientScriptAssets.
   const shell = routesSource.match(/const html =\s*'([\s\S]*?)';/);
   expect(shell).not.toBeNull();
   const referenced = [...shell[1].matchAll(/\/assets\/([\w.-]+\.(?:js|css))/g)].map(
     (match) => match[1],
   );
   expect(referenced.length).toBeGreaterThanOrEqual(2);
+  const authored = new Set(CLIENT_SCRIPTS.map(({ asset }) => asset));
   for (const name of referenced) {
-    // `toHaveProperty` would parse the `.js` as a path separator; a direct key
-    // check avoids the notation entirely.
-    expect(Object.hasOwn(lock, `/assets/${name}`), `HTML references unpinned ${name}`).toBe(true);
+    // Pinned third-party assets must match the lock; standalone source files
+    // instead must appear in the transpiled script registry.
+    const known = Object.hasOwn(lock, `/assets/${name}`) || authored.has(name);
+    expect(known, `HTML references an unknown client asset: ${name}`).toBe(true);
   }
+  expect(
+    referenced.filter((name) => Object.hasOwn(lock, `/assets/${name}`)).length,
+  ).toBeGreaterThanOrEqual(2);
 });
 
 test('content-hash-suffixed bundles are immutable; stable names are not', () => {
