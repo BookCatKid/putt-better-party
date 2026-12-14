@@ -65,18 +65,16 @@ bun run start
 ```
 
 Open [http://localhost:8789](http://localhost:8789), create a party and share its
-invite code. Course metadata and specifications are retrieved from the public
-putt.day catalog. The original client assets from the reviewed snapshot are
-retained in this repository, unlicensed by this project, so they survive upstream
-updates; preparation verifies their SHA-256 hashes and builds the patched client
-entirely offline.
+invite code. Better Party is **multiplayer only**; for daily holes and single-player
+golf, [play on the original putt.day site](https://putt.day/).
 
-**Release 1.1.0:** the public, source-only GitHub archives deliberately omit
-putt.day's archived client assets and cannot run without the exact reviewed
-originals. A full Git clone currently still includes them and the project does
-not have a license for their redistribution or modified hosting. See
-[release and permissions](docs/release.md) before repackaging or operating a new
-public copy.
+The public Git repository contains **no original putt.day client files**.
+On the first setup, `prepare:client` downloads the exact SHA-256-pinned original
+client version directly from putt.day, verifies every file, and caches it in the
+Git-ignored `private-client/` directory. Subsequent preparations reuse the cache
+without downloading again. A mismatched or unavailable pinned version is a hard
+error, never an unreviewed upgrade. See [installation](docs/installation.md) and
+[source distribution](docs/release.md) for details.
 
 The [installation guide](docs/installation.md) covers exact versions, what each step does, the failure modes of client preparation, and how to verify a working install.
 
@@ -112,10 +110,14 @@ The service binds to loopback by default and answers `127.0.0.1` and `localhost`
 
 ## License
 
-The independently authored parts of this project are licensed under the [GNU General Public License v3.0 or later](LICENSE). The archived original client and game assets under `private-client/`, and the prepared client generated from them under `web/`, belong to their respective rights holders, are not licensed by this project, and must not be redistributed. [NOTICE](NOTICE) states the exact scope.
+The independently authored parts of this project are licensed under the [GNU General Public License v3.0 or later](LICENSE). The original client fetched from putt.day into the local, Git-ignored `private-client/` cache, and the prepared `web/` derivative, are not licensed under this project's GPL. Neither is included in the public Git tree. [NOTICE](NOTICE) states the exact scope.
 
 ## Compatibility and limitations
 
-Better Party is an independent project and is not affiliated with putt.day. The archived original client and game assets belong to their respective rights holders. The asset archive is for private development and is not independently licensed by this project. Obtain appropriate permission before redistribution or public deployment.
+Better Party is an independent multiplayer companion, not the place for official
+daily or single-player golf. The original client remains the property of its
+rights holders; this repository contains only a manifest and independently
+authored compatibility patches, not original client bytes. Historical
+unmodified upstream snapshots are preserved privately for binary comparison.
 
 Room settings and sessions survive restarts; interrupted matches return to the lobby. Scoring penalties and tie-breaking are independent policies, and physics results are client-reported — [scoring, ranking and the final board](docs/scoring.md) separates what the original client proves from what this server decides. Reloading during a hole forfeits that hole rather than restoring it — the original engine's round state cannot be serialized deterministically, which [rejoining an active round](docs/round-rejoin.md) explains and justifies. Upstream changes can require a compatibility update. See [architecture and operation](docs/architecture.md) for details.

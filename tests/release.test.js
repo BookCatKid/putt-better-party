@@ -71,31 +71,6 @@ test('GitHub-style source archives exclude the unlicensed original client', () =
   expect(members.includes('scripts/client-lock.json')).toBe(true);
 });
 
-test('trusted deployment stream includes every original from the reviewed Git commit', () => {
-  // The production deployer needs the entire original client, so the public
-  // export-ignore rules must not accidentally break private host upgrades.
-  const result = spawnSync(
-    'bash',
-    ['-lc', 'set -o pipefail; python3 scripts/deploy-archive.py HEAD | tar -tf -'],
-    {
-      cwd: join(import.meta.dir, '..'),
-      encoding: 'utf8',
-      timeout: 90_000,
-    },
-  );
-  expect(result.status, result.stderr).toBe(0);
-  const members = new Set(result.stdout.split('\n').filter(Boolean));
-  expect(members.has('package.json')).toBe(true);
-  expect(members.has('src/server.ts')).toBe(true);
-  expect(members.has('scripts/client-lock.json')).toBe(true);
-  const archiveMembers = [...members].filter((entry) => entry.startsWith('private-client/'));
-  expect(archiveMembers).toHaveLength(
-    Object.keys(
-      JSON.parse(readFileSync(join(import.meta.dir, '..', 'scripts/client-lock.json'), 'utf8')),
-    ).length,
-  );
-}, 100_000);
-
 test('a tag that disagrees with the manifest is refused', () => {
   const result = run(['check', '--tag', 'v999.0.0']);
   expect(result.code).toBe(1);

@@ -705,6 +705,28 @@ body:has(> #app) {
 .bp-resume:hover {
   background: #ffffff20;
 }
+/* Better Party hosts multiplayer only; the original site remains the place
+   for daily holes and solo play. Keep the return link visible on every viewport. */
+.bp-official-link {
+  margin: 20px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #adbbb4;
+}
+.bp-official-link a {
+  color: #6ee7b7;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bp-official-link a:hover {
+  color: #a7f3d0;
+}
+.bp-official-link a:focus-visible {
+  outline: 2px solid #6ee7b7;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
 .bp-home button:disabled {
   opacity: 0.5;
   cursor: default;

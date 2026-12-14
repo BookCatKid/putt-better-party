@@ -20,6 +20,8 @@ export interface ClientBuild {
   clientBuild: string;
   /** How many archived assets the build was prepared from. */
   assets: number;
+  /** SHA-256 identity of the exact putt.day asset manifest (not the newest build). */
+  upstreamPin?: string;
 }
 
 export async function readClientBuild(webRoot: string): Promise<ClientBuild | null> {
@@ -32,7 +34,13 @@ export async function readClientBuild(webRoot: string): Promise<ClientBuild | nu
     if (typeof record.clientBuild !== 'string' || typeof record.assets !== 'number') {
       return null;
     }
-    return { clientBuild: record.clientBuild, assets: record.assets };
+    return {
+      clientBuild: record.clientBuild,
+      assets: record.assets,
+      ...(typeof record.upstreamPin === 'string' && /^[a-f0-9]{16}$/.test(record.upstreamPin)
+        ? { upstreamPin: record.upstreamPin }
+        : {}),
+    };
   } catch {
     // Absent or unreadable: both mean the same thing to an operator, which is
     // that this build cannot be identified. Never let it stop the service.

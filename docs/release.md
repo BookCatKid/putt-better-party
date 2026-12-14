@@ -1,117 +1,132 @@
-# Releases and source distribution
+# Releases and client distribution
 
-Better Party's current service version is **1.1.0**, with the first Git tag
-`v1.1.0`. There was an earlier `1.0.0` development baseline in the
-changelog, **but no historical `v1.0.0` tag**. The service version is distinct
-from the WebSocket protocol and saved-room checkpoint format.
+Better Party's authored server, multiplayer transport, patch scripts, tests,
+documentation, and tooling are GPL-3.0-or-later. The original putt.day client
+and its assets are **not licensed by this project**.
 
-The original putt.day client is **not** covered by Better Party's
-GPL-3.0-or-later license. Its JavaScript, models, sounds and other files
-remain tracked in this public repository pending a decision about permission.
-The source archives described here are deliberately **source only**.
+**The public repository contains no original client files.** Historical
+unmodified snapshots are kept in a separate private maintainer archive for
+binary comparisons and upgrades. The public Git history was rewritten when the
+originals were removed; existing checkouts based on pre-1.2.0 history should be
+recloned.
 
-## Two different archives (do not confuse them)
+## Source-only Git repository and release
 
-| Archive                                             | Contains original client?                                 | Purpose                                                        |
-| --------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------- |
-| Public GitHub-generated source ZIP/tarball          | **No** from v1.1.0: `.gitattributes` uses `export-ignore` | Read/review Better Party's authored source                     |
-| Verified `release:archive` tar.gz                   | **No**; independently checks path and locked asset names  | Explicit versioned source artifact                             |
-| Trusted deployment tar stream (`deploy-archive.py`) | **Yes**; all reviewed original Git objects                | Deploy to an operator's authorized host, **never publish**     |
-| Full Git clone, including history                   | **Yes**, including copies committed before v1.1.0         | Existing repository checkout; not made safe by `export-ignore` |
+GitHub-generated ZIP/tar archives, Git clones, and Better Party's own
+`release:archive` contain only the authored source, hashed lock manifest and
+patching tools. The 352 original asset bytes are absent.
 
-**Archive exclusions do not solve the legal question.** Public clones,
-historical Git objects and a server hosting a modified client remain separate
-distribution and hosting questions. Get the upstream author's permission before
-treating a self-hosted public release as independently licensed.
+This **source** can install Better Party because the setup tool retrieves the
+specific reviewed original client directly from putt.day, verifies every SHA-256
+digest and caches the bytes locally. It cannot be run without first obtaining
+and verifying those original bytes.
 
-The public source archive is **not installable by itself**. Client preparation
-requires the exact archived upstream originals corresponding to
-`scripts/client-lock.json`. The source release intentionally omits them and
-must fail `bun run prepare:client` when unpacked alone. Do not automatically
-switch to a newer upstream build: that would bypass the reviewed hashes,
-original binary analysis and patch-compatibility checks.
+The source-only release verifier checks two independent exclusions: no files
+under `private-client/` or `web/`, and no copies of any original whose filename
+appears in the pinned manifest, even if relocated elsewhere in the archive.
 
-## Verify or build a source release
-
-All commands operate on **committed** Git objects, not speculative working-tree
-version metadata. After committing the version bump and changelog:
+## Exact version pin and local cache
 
 ```sh
-bun run release:check --tag v1.1.0
-bun run release:archive --output dist/putt-better-party-1.1.0.tar.gz --tag v1.1.0
-python3 scripts/release.py verify dist/putt-better-party-1.1.0.tar.gz
+bun run prepare:client
 ```
 
-The verifier rejects any member inside `private-client/` or `web/`, **or**
-a relocated file whose basename is in the 352-file SHA-256 client lock.
-The script compares `HEAD:package.json` with `HEAD:CHANGELOG.md` and refuses
-uncommitted release-defining changes, a mismatched tag or an older released
-heading above the current version.
+The installer first checks `scripts/client-lock.json`, which pins an exact
+SHA-256 hash for **every original JS module, model, sound, texture, style and
+other asset**. Its identity is reported as `upstreamPin` in `web/build.json`
+and the service's `/health` response.
 
-For GitHub's automatically generated archives, the `.gitattributes` entries
-`private-client/ export-ignore` and `web/ export-ignore` perform the same
-top-level omission. The release tests verify that plain `git archive HEAD`
-excludes them. GitHub tag archives should be inspected separately after the
-tag is pushed. The attribute has **no effect** on `git clone`, and historical
-tags/revisions can still produce archives containing the old original files.
+- A matching file under the Git-ignored `private-client/` cache is reused
+  without any network request.
+- A missing file is requested only from the exact original URL at
+  `https://putt.day`, never from a silently substituted latest build.
+- All missing bytes are verified in temporary files **before anything is
+  installed** into the cache. A changed hash, 404 or incomplete upstream
+  snapshot fails the preparation with an explicit diagnostic.
+- Once the complete pinned cache has been verified, future preparations work
+  entirely offline. For mandatory offline operation:
 
-## Deploying a verified full checkout
+```sh
+BP_CLIENT_OFFLINE=1 bun run prepare:client
+```
 
-The Oracle production deployment needs both the independently authored server
-and the **exact pinned original client**. Before v1.1.0 it used
-`git archive HEAD`; that now correctly omits the client and is **not** a
-deployment artifact. Instead, an operator in possession of the full authorized
-checkout may stream every committed Git blob:
+When the upstream removes an old asset or changes a file's bytes without
+changing its URL, no fallback is safe: retrieve the **exact** original from an
+authorized archive or explicitly review and update the manifest and binary
+patch anchors. An update needs a new snapshot, compatibility audit and tests.
+An old cache can remain available while the public client moves forward.
+
+## Creating a release
+
+Version changes are read from **committed** Git objects, not uncommitted
+working-tree edits. The service version lives in `package.json` and is
+independent of the WebSocket protocol and room-checkpoint schema.
+
+```sh
+bun run release:check --tag v1.2.0
+bun run release:archive --output dist/putt-better-party-1.2.0.tar.gz --tag v1.2.0
+python3 scripts/release.py verify dist/putt-better-party-1.2.0.tar.gz
+```
+
+The archive is deterministic for a given Git commit and Git implementation.
+Its SHA-256 and member list are verified rather than copied from the
+documentation. Normal installs fetch from the official site **once**; the
+source archive contains no upstream assets.
+
+To publish the reviewed commit after validation:
+
+```sh
+git tag v1.2.0
+git push origin main v1.2.0
+```
+
+The release workflow checks the version, reproduces the source-only archive,
+and verifies that its unpacked contents cannot prepare the client **in
+offline mode**. A normal online install is intentionally allowed to fetch a
+matching pinned client. The workflow attaches only the authored source to
+GitHub Actions; GitHub releases can attach the same safe source tarball.
+
+## Deploying without archived client bytes in Git
+
+The deployment tar stream is now the normal source archive; the previous
+`deploy-archive.py`, which copied copyrighted originals from Git objects, is
+obsolete. Each deployment host keeps a **persistent, Git-ignored pinned client
+cache** outside the source release directories so that routine server upgrades
+don't re-download all original files.
 
 ```sh
 sha=$(git rev-parse origin/main)
 set -o pipefail
-python3 scripts/deploy-archive.py "$sha" |
+git archive "$sha" |
   ssh oracle "python3 /home/ubuntu/better-party-deploy/deploy.py - $sha"
 ```
 
-The new tool uses Git's object database, not files in the working tree.
-Unlike the source archive, it includes **all 352 locked originals**, and the
-host-side deployer still checks their SHA-256 hashes when preparing the client.
-The stream is meant only for the user's authorized server. It is never uploaded
-as a GitHub artifact or release attachment.
+The deployment host connects the version's `private-client/` cache to the
+persistent cache and runs `prepare-client.py`, which independently verifies
+the exact pins before constructing `web/`. The resulting prepared client
+is mounted into the non-root runtime container, alongside only the original
+runtime modules the server needs. No original assets are baked into a public
+Docker image or attached to a source release.
 
-The host deployer backs up SQLite, prepares into a new release path, tests
-health, and can roll back the previous symlink. Do not use the source-only
-`release:archive` output in this production deployment.
+As with any self-hosted service that modifies and serves a third-party
+client, permission to do so is distinct from the GPL license governing
+Better Party's authored code. The project is **multiplayer only** and links
+back to [putt.day](https://putt.day/) for daily and single-player play.
 
-## Tags, CI and GitHub Releases
+## Rollback and compatibility
 
-After passing the repo's `bun run check` and the relevant browser acceptance
-checks, tag the reviewed commit:
+- **Service version**: `package.json` (`/health.version`).
+- **Original client version**: exact manifest hash (`/health.client.upstreamPin`).
+- **Patcher build**: hash over authored patch inputs **and** the original
+  manifest (`/health.client.clientBuild`).
+- **Protocol version**: `2`, independent of service updates.
+- **Checkpoint schema**: `1`; incompatible old checkpoints are refused rather
+  than guessed at.
 
-```sh
-git tag v1.1.0
-git push origin main v1.1.0
-```
+When rolling back to an older revision, retrieve its original lock and use
+only cached or exactly verified copies of its upstream originals. The separate
+private client archive preserves historical snapshots for such comparisons;
+public source releases never copy them.
 
-`.github/workflows/release.yml` runs the metadata, hash, reproducibility and
-source-only checks on the tag and uploads only the verified source tarball as
-a **workflow artifact**, never the unlicensed client. It does not automatically
-publish a GitHub Release. A draft release can attach that same safe source-only
-artifact, clearly marked **not independently installable**. Publication of a
-runnable modified client remains contingent on upstream permission.
-
-On a manual workflow dispatch, no tag has been selected, so the workflow uses
-the committed package version without pretending `main` is a version tag.
-
-## Versioning guarantees and limitations
-
-- Service version: `package.json` (also reported by `/health`).
-- Protocol version: `2`, changes only for incompatible wire frames.
-- Checkpoint schema version: `1`, changes only when stored-room structure
-  becomes incompatible.
-- The original client stays pinned. Pushing a new service release never
-  silently downloads updated upstream code.
-- Source archive byte identity is verified for a fixed commit and Git build.
-  The prepared 3D client is generated from the pinned originals separately.
-
-See [installation](installation.md) for prerequisites and asset licensing,
-[upgrading](upgrading.md) for rollback, and
-[real-device acceptance](acceptance-2026-12-13.md) for observed browser and
-course compatibility.
+See [installation](installation.md), [upgrading](upgrading.md), and
+[real-device acceptance](acceptance-2026-12-13.md).

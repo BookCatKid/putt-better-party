@@ -18,6 +18,7 @@ const homeSource = readFileSync(path.join(root, 'scripts/home.ts'), 'utf8');
 const guardsSource = readFileSync(path.join(root, 'src/request-guards.ts'), 'utf8');
 // The party-code generator lives in the request map, not the bootstrap.
 const routesSource = readFileSync(path.join(root, 'src/http-routes.ts'), 'utf8');
+const homeMarkup = readFileSync(path.join(root, 'src/home.html'), 'utf8');
 
 /** The literal of a `const NAME = /.../;` declaration. */
 function regexLiteral(source, name) {
@@ -97,4 +98,14 @@ test('one admission runs at a time, so create and join cannot race a navigation'
   expect(homeSource).toContain('if (admissionInFlight) {');
   expect(homeSource).toContain('joinButton.disabled = true');
   expect(homeSource).toContain('createButton.disabled = true');
+});
+
+test('multiplayer home links to the original site for dailies and solo play', () => {
+  expect(homeMarkup).toContain('Daily holes and solo play?');
+  expect(homeMarkup).toContain('href="https://putt.day/"');
+  expect(homeMarkup).toContain('rel="noopener noreferrer"');
+  // The independently authored homepage is party-only, not a clone of the
+  // original site's daily or single-player routes.
+  expect(homeMarkup).not.toContain('href="/day/');
+  expect(homeMarkup).not.toContain('href="/holes/');
 });

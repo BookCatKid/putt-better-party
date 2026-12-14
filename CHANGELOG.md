@@ -32,7 +32,41 @@ alters room behaviour is at least a minor bump even if the diff is small.
 
 ## [Unreleased]
 
-No changes recorded after version 1.1.0 yet.
+No changes recorded after version 1.2.0 yet.
+
+## [1.2.0] — 2026-12-13
+
+### Changed
+
+- **GPL-only public Git history.** The original putt.day client has been moved
+  into a separate private archive retaining the November 63-bundle and 275-file
+  snapshots and the 352-file December snapshot for reverse engineering and diffs.
+  The public repository and its active branches and tags no longer carry the
+  original files. Existing old Git commit URLs and clones must be refreshed.
+- **Pinned client download and cache.** On the first `bun run prepare:client`,
+  missing originals are obtained directly from putt.day and cached locally in
+  the Git-ignored `private-client/` directory. Every downloaded or cached file
+  must match its exact SHA-256 in `scripts/client-lock.json`; an absent or
+  changed original produces an explicit error and never silently selects a
+  newer upstream build. Later preparations work without downloading anything.
+  `BP_CLIENT_OFFLINE=1` enforces cache-only operation.
+- **Version identity.** The generated client stamp and `/health` now identify
+  both the authored patch build and the exact upstream manifest pin. CI reuses
+  only verified pinned-client caches between runs.
+- **Multiplayer-only navigation.** Better Party explicitly sends players to
+  putt.day for daily holes and normal single-player play; its own home remains
+  dedicated to joining or hosting multiplayer matches.
+- **Deployment.** The public source tarball is now the deployment source too.
+  An operator reuses the locally pinned original cache to prepare the client,
+  rather than streaming copyrighted bytes from the Git history.
+
+### Compatibility
+
+- The original December 12 client build is unchanged, including its physics;
+  no gameplay wire-protocol or room-checkpoint migration is required.
+- Direct offline installation now requires a previously verified cache.
+  If putt.day no longer serves a pinned file, setup fails with the exact file
+  and hash instead of claiming an untested newer release is compatible.
 
 ## [1.1.0] — 2026-12-13
 

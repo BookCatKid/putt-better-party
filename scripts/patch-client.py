@@ -662,11 +662,18 @@ else:
     for path in build_inputs:
         build_hash.update(path.name.encode())
         build_hash.update(path.read_bytes())
+    # Include the exact upstream asset lock in the build identity; two patches
+    # applied to different original bundles are different clients even when
+    # the authored patch files themselves happen to be identical.
+    lock_bytes = (root / "scripts/client-lock.json").read_bytes()
+    upstream_pin = hashlib.sha256(lock_bytes).hexdigest()[:16]
+    build_hash.update(lock_bytes)
     (web / "build.json").write_text(
         json.dumps(
             {
                 "clientBuild": build_hash.hexdigest()[:16],
-                "assets": len(json.loads((root / "scripts/client-lock.json").read_text())),
+                "upstreamPin": upstream_pin,
+                "assets": len(json.loads(lock_bytes)),
             },
             indent=2,
         )

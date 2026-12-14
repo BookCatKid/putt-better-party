@@ -194,14 +194,14 @@ patched client, the server, and the upstream catalog together.
 
 ## If something goes wrong
 
-| Symptom                                                        | Likely cause                                                            |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `Cannot find module '.../web/validation/specValidation-...js'` | `web/` is missing or stale. Run `bun run prepare:client`.               |
-| Pages load, buttons do nothing                                 | A stale `web/` paired with a newer server. Rebuild.                     |
-| `Skipped stored room ... (unsupported-version)`                | Rollback across a checkpoint version. Restore a backup or move forward. |
-| `Skipped stored room ... (corrupt)`                            | The row was truncated or hand-edited. Left in place for inspection.     |
-| `Archived asset hash mismatch` during preparation              | `private-client/` was modified. Restore from Git; do not re-download.   |
-| Rooms empty after restart                                      | The idle sweep removed them (30 minutes), or the database path changed. |
+| Symptom                                                        | Likely cause                                                                                                                            |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `Cannot find module '.../web/validation/specValidation-...js'` | `web/` is missing or stale. Run `bun run prepare:client`.                                                                               |
+| Pages load, buttons do nothing                                 | A stale `web/` paired with a newer server. Rebuild.                                                                                     |
+| `Skipped stored room ... (unsupported-version)`                | Rollback across a checkpoint version. Restore a backup or move forward.                                                                 |
+| `Skipped stored room ... (corrupt)`                            | The row was truncated or hand-edited. Left in place for inspection.                                                                     |
+| `Archived asset hash mismatch` during preparation              | `private-client/` has different bytes. Restore the exact locked original from an authorized archive; no automatic version substitution. |
+| Rooms empty after restart                                      | The idle sweep removed them (30 minutes), or the database path changed.                                                                 |
 
 See the [operations guide](operations.md) for backups, shutdown and recovery, and
 the [configuration reference](configuration.md) for `BP_DB` and the rest.

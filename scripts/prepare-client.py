@@ -17,6 +17,15 @@ private = root / "private-client"
 web = root / "web"
 hashes = json.loads((root / "scripts/client-lock.json").read_text())
 
+# Originals are no longer distributed through the public Git repository.
+# Reuse a verified local cache, fetching missing files only from putt.day and
+# only when their SHA-256 bytes match the immutable version lock. A wrong or
+# unavailable version stops preparation before any generated build is changed.
+subprocess.run(
+    [sys.executable, str(root / "scripts/ensure-client.py")],
+    check=True,
+)
+
 # Verify the entire snapshot before touching generated output. The lock is the
 # single list of original files; no missing file may be fetched from a newer
 # release, and unlisted local files must not enter the prepared client.

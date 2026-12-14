@@ -24,6 +24,13 @@ jobs:
           python-version: '3.12'
       - run: bun install --frozen-lockfile
       - run: python -m pip install -r requirements-dev.txt
+      # Cache only exact SHA-256-validated originals between runs. A cache miss
+      # downloads missing files from putt.day; a wrong version stops CI.
+      - uses: actions/cache@v4
+        with:
+          path: private-client
+          key: putt-client-${{ runner.os }}-${{ hashFiles('scripts/client-lock.json') }}
+          restore-keys: putt-client-${{ runner.os }}-
       - run: bun run check
 
   release:
@@ -57,8 +64,13 @@ jobs:
         id: chrome
       - run: bun install --frozen-lockfile
       - run: python -m pip install -r requirements-dev.txt
-      # private-client/ is tracked, so preparation is fully offline; the live
-      # dependency is upstream itself, which the next step separates out.
+      # The source checkout has no original client. Reuse the verified cache
+      # or fetch the exact pinned build; never adopt an unreviewed update.
+      - uses: actions/cache@v4
+        with:
+          path: private-client
+          key: putt-client-${{ runner.os }}-${{ hashFiles('scripts/client-lock.json') }}
+          restore-keys: putt-client-${{ runner.os }}-
       - run: bun run prepare:client
       - name: Probe the external dependency
         id: upstream

@@ -15,11 +15,13 @@ bun run prepare:client
 bun run start
 ```
 
-`prepare:client` verifies the archived client against `scripts/client-lock.json`
-and builds the patched browser client offline. It is not optional: `web/` is a
-generated directory and is not tracked, so a fresh clone has no client to serve
-until it has run. The quality check runs it too, so `bun run check` also rebuilds
-it.
+`prepare:client` checks the exact pinned SHA-256 manifest, downloads only
+missing original static files from putt.day, and builds the patched browser
+client from verified cached bytes. A fresh clone has no original assets: the
+first preparation needs upstream access, but subsequent preparations are offline.
+Set `BP_CLIENT_OFFLINE=1` to refuse any network fetch (useful on production
+deployments with a warmed persistent client cache). The quality check also
+rebuilds the generated client.
 
 Open <http://localhost:8789> or <http://127.0.0.1:8789>; both work, because a
 local run answers every loopback spelling of its port.
@@ -63,8 +65,9 @@ Without it the admin API answers `503` and stays closed.
   memory, managed by SQLite.
 - `BP_EVENT_LOG` — private gameplay events, rotated at 8 MiB with six archives.
 - `web/` — the generated client. Rebuild it with `bun run prepare:client`.
-- `private-client/` — the archived original client. Source of truth for the
-  build; never edited by hand.
+- `private-client/` — the locally cached, exact SHA-256-pinned original client,
+  **not tracked in Git**; preserve it across redeployments to avoid repeated
+  upstream downloads. The source of truth is `scripts/client-lock.json`.
 
 Nothing under `state/` or `web/` belongs in version control, and neither do logs.
 Back up the database as described below rather than copying a live file.

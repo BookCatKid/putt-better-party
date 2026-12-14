@@ -7,7 +7,7 @@ from other Discord channels. Original client bundles can be compared in
 `captures/20261116-230625/assets/` and
 `captures/20261212-202732/assets/`, with hashes verified by the capture
 manifests. For a reproducible comparison without local captures, inspect
-`private-client/assets/` in Git revision `0a3b003` (November snapshot) against
+the privately preserved November snapshot against
 revision `1751206` (December snapshot); both preserve the original bundle
 bytes. Evidence below comes from code paths and the public site, not guesses
 based on visible UI alone.

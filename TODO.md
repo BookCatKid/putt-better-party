@@ -1,5 +1,11 @@
 # Better Party development backlog
 
+> **Historical record (November 2026):** This checklist documents earlier work
+> and decisions, including the former Git-tracked original client. As of version
+> 1.2.0, original putt.day client assets are no longer tracked in the public
+> repository or its rewritten history. See `docs/installation.md` and
+> `docs/release.md` for the current pinned download/cache and distribution model.
+
 Review baseline: `b7c4d28` (2026-11-17). This is the implementation and review checklist for the next development pass. It records known defects, verification gaps, proposed features, and deployment prerequisites separately. A proposed feature is not evidence of an existing bug.
 
 ## Working agreement

@@ -3,8 +3,9 @@
 # Three properties matter and each is a requirement in its own right:
 #
 # 1. **The proprietary client is not in the image.** The service serves a client
-#    that is derived from the original game's bundles, which are archived in
-#    `private-client/` and are not independently licensed. Baking them into an
+#    that is derived from the original game's bundles, which are downloaded
+#    into the Git-ignored, SHA-256-pinned `private-client/` cache and are not
+#    independently licensed. Baking them into an
 #    image would make every pull of that image a redistribution. So the image
 #    contains only this project's own source, and the archived material is
 #    mounted: the prepared client at `/app/web`, and the three original bundles
@@ -16,7 +17,9 @@
 #    is owned by the runtime user; everything else is read-only to it.
 #
 # 3. **The build is reproducible.** The only toolchain is Bun at a pinned version,
-#    there are no runtime npm dependencies, and nothing is fetched at runtime.
+#    there are no runtime npm dependencies, and nothing is fetched by the
+#    *running container*. The separate prepare step downloads only exact pinned
+#    originals when they are missing from its persistent operator cache.
 #    `--frozen-lockfile` would be meaningless here because there are no
 #    dependencies to freeze; the pin that matters is the Bun image tag.
 #

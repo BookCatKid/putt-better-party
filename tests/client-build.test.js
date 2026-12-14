@@ -73,3 +73,22 @@ test('a nested directory is not mistaken for a stamp', async () => {
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('new clients report the exact upstream version lock', async () => {
+  const directory = withTempWeb({
+    'build.json': JSON.stringify({
+      clientBuild: '0987654321abcdef',
+      upstreamPin: '6f1864d1e30fb811',
+      assets: 352,
+    }),
+  });
+  try {
+    expect(await readClientBuild(directory)).toEqual({
+      clientBuild: '0987654321abcdef',
+      upstreamPin: '6f1864d1e30fb811',
+      assets: 352,
+    });
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

@@ -1,141 +1,105 @@
 # Installation
 
-This guide takes a fresh clone to a running party, and states what each step
-requires. The steps apply to a full Git clone containing the original client assets.
-A public source-only release archive intentionally excludes those assets and
-**cannot** prepare the game client without an authorized copy. The original
-client is not GPL-licensed by this project.
+The public Better Party repository contains **GPL-licensed multiplayer code and
+patching tools only**. The original putt.day game client is not included in Git
+or the downloadable source archive. Installation retrieves the exact pinned
+original files from putt.day, checks every SHA-256 hash and caches them locally.
 
-## What you need
+## Requirements
 
-| Tool                   | Version used | Needed for                                     |
-| ---------------------- | ------------ | ---------------------------------------------- |
-| [Bun](https://bun.sh/) | 1.4.2        | Running the service and the tests              |
-| Python 3               | 3.9 or later | Verifying and building the archived client     |
-| Node.js                | 22 or later  | Development tooling only (the pre-commit hook) |
-| Curl                   | any          | Browser integration tests only                 |
-| ShellCheck             | any          | The lint step                                  |
+| Tool                   | Version             | Purpose                                                |
+| ---------------------- | ------------------- | ------------------------------------------------------ |
+| [Bun](https://bun.sh/) | 1.4.2 (tested)      | Run the server, TypeScript scripts and tests           |
+| Python 3               | 3.9+                | Pin verification, downloading and preparing the client |
+| curl                   | Current             | HTTPS-only downloads of missing original static assets |
+| Node.js                | 22+                 | Development/pre-commit tooling only                    |
+| ShellCheck / Ruff      | Pinned dev versions | Lint/check commands only                               |
 
-**Bun 1.4.2** is the version this was built and tested against, pinned in
-`Dockerfile` and in `.github/workflows/ci.yml`. The package has **no `engines`
-field**, so an older Bun will not refuse to run; it will simply be untested. One
-concrete reason not to drift far: the service transpiles the TypeScript client
-scripts with `Bun.Transpiler` at request time, so the Bun version is part of the
-runtime, not just the toolchain.
-
-**Python 3.9 or later.** All four scripts under `scripts/` parse as Python 3.9,
-which matches the `target-version = "py39"` in `pyproject.toml`. CI uses 3.12.
-No third-party Python packages are needed to prepare the client; `ruff` from
-`requirements-dev.txt` is only needed for linting.
-
-**Node.js is not needed to run the service.** It is needed by `lint-staged`,
-which the pre-commit hook invokes, and its shebang is `#!/usr/bin/env node`. Skip
-the hook and you can skip Node entirely.
+Bun 1.4.2 is pinned in the container and GitHub CI. Node.js is not required to
+run the service. The downloader uses only Python's standard library and curl,
+with no third-party Python package dependencies. For a fully offline setup,
+obtain a previously verified pinned client cache from an authorized source.
 
 ## Install
 
 ```sh
-git clone <repository> putt-better-party
+git clone https://github.com/BookCatKid/putt-better-party.git
 cd putt-better-party
-
 bun install --frozen-lockfile
-bun run hooks:install
-bun run prepare:client
+bun run hooks:install              # optional for developers
+bun run prepare:client             # fetch missing pinned files, verify, patch
 bun run start
 ```
 
-Then open **<http://localhost:8789>**.
+Open <http://localhost:8789> or <http://127.0.0.1:8789>.
+The default server binds only to loopback; configuring LAN or public access is
+an explicit deployment decision.
 
-`127.0.0.1` works as well, because the default configuration answers both
-spellings of loopback; neither is a special case you have to configure. Binding
-is loopback-only by default, so nothing on your network can reach it until you
-set `BP_HOST` or put a proxy in front.
+### Exact upstream version pin
 
-### What each step is for
+`scripts/client-lock.json` lists an exact URL path and SHA-256 for each of
+**352 original files** in the reviewed December 12 putt.day client snapshot.
+The lock's SHA-256 fingerprint is **`6f1864d1e30fb811`**; it is also exposed as
+`/health.client.upstreamPin` on a prepared service. The original entry
+bundle is `/assets/index-DLtiV-XW.js` — the pinned filename and hash must
+match rather than being selected from putt.day's current homepage.
 
-`bun install --frozen-lockfile` installs **development tooling only**. The
-service has no runtime dependencies at all: every import is either relative or a
-`bun:`/`node:` builtin, so the server runs with no `node_modules` present. That
-is how the container image is built, and it is verified in
-[operations](operations.md#running-in-a-container).
-`--frozen-lockfile` fails rather than silently resolving a different version, so
-a lockfile that drifted is a visible error instead of a surprise.
+`prepare:client` first invokes `scripts/ensure-client.py`:
 
-`bun run hooks:install` runs `git config --local core.hooksPath .githooks`, which
-is the only thing the repository stores: the hook itself lives in
-`.githooks/pre-commit` and is committed, but Git does not use it until the
-hooks path points there. The hook formats and lints staged files, then runs the
-client preparation, the type checker and the unit tests. Skip this step and
-nothing breaks — you just find out about a failure when CI does.
+1. Verify any files already present in the Git-ignored `private-client/`
+   local cache. Matching SHA-256 bytes are reused **without network access**.
+2. Download **only missing files** from their exact original URLs at
+   `https://putt.day`, with bounded retries and strict size/path limits.
+3. Verify all missing hashes **before** installing them into the cache. A wrong
+   version, 404 or partial set fails explicitly; no newer build substitutes.
+4. Recheck the full pinned snapshot and build a patched `web/` in a temporary
+   directory. Atomically replace the old generated client only after it parses
+   successfully. The original cached bytes are never modified by the patcher.
 
-`bun run prepare:client` builds the client. It is **entirely offline** and is not
-optional: the service will not start without its output.
+After a successful first preparation, rerunning `bun run prepare:client`
+performs **zero downloads** when the lock is unchanged. For strict cache-only
+operation:
 
-### The assets are required, and already in the clone
-
-The prepared client is derived from the original game client. The archived
-originals live in `private-client/` — 352 files, tracked in Git, so a clone has
-them even though `.gitignore` lists the directory. `scripts/client-lock.json`
-pins every one of them by SHA-256.
-
-Preparation verifies the whole snapshot before writing anything:
-
-```
-Verified all 352 archived asset hashes
-Cross-checked 158 runtime asset references against the lock
-Patched isolated browser bootstrap, local join, local catalog, original validation; Party transport, scene readiness, and initial ball placement patched; shot physics unchanged.
-Syntax-checked 10 patched bundle(s) before publishing
+```sh
+BP_CLIENT_OFFLINE=1 bun run prepare:client
+# or verify only, without patching:
+python3 scripts/ensure-client.py --offline
+# shortcut:
+bun run client:verify
 ```
 
-The second line is the one worth understanding. The lock proves what is archived
-is intact but says nothing about whether the bundles ask for something the lock
-does not carry, so preparation reverses the references the client builds at
-runtime and requires each to be pinned. A missing course piece, prop, skybox,
-sound or texture fails the build instead of appearing as a missing model in a
-live round.
+### When the exact upstream version is unavailable
 
-The result is a `web/` directory of about 23 MB containing the patched client,
-its assets and a generated `web/validation/` directory. That last one matters:
-the server's upstream adapter imports the original spec validator from it, so a
-client prepared by an older version of this project — or copied from one — may
-lack it.
+A pinned build can disappear from the official server even though a newer
+version exists. Treat this as a **hard compatibility failure**, not an occasion
+to guess. The download identifies the missing URL or hash and refuses to
+construct the client. If a file in the cache was modified, it likewise fails
+instead of silently overwriting it.
 
-Failure modes are deliberate and name the problem:
+The maintainer retains exact historical upstream snapshots privately for
+binary comparisons. An authorized operator can restore the **same exact bytes**
+to `private-client/`, rerun the SHA-256 verifier and continue offline.
+Installing a new upstream build deliberately requires an updated snapshot lock,
+reverse-engineering the changed modules and re-proving every patch anchor.
+The updater does not automatically fetch or adopt the latest client.
 
-| Situation                       | Result                                                                        |
-| ------------------------------- | ----------------------------------------------------------------------------- |
-| Archived file edited or missing | `Archived asset hash mismatch: /assets/date-D4dx3Sc1.js; restore it from Git` |
-| `web/` absent or stale          | Startup fails: `Cannot find module '../../web/validation/sweep-DX6AasMU.js'`  |
-| Unlisted local file added       | Not included in the prepared client                                           |
+### The versioned build
 
-Nothing is downloaded in any case, and no newer upstream release is silently
-substituted for the reviewed snapshot.
+The original files are not published in the Git repository, Git history,
+source archive or public Docker image. The generated `web/` remains local,
+and its `build.json` records the patcher hash, manifest pin and asset count.
+The server imports the original spec validator and the original public API
+serializer from those local, verified files; a substituted version can break
+both multiplayer gameplay and public catalog access.
 
-### If the pinned upstream files are no longer available
+If `web/` is absent or stale, run `bun run prepare:client` again before
+starting the service. A source-only archive can now prepare successfully
+**online** because it includes the downloader and checksum manifest, but not
+the third-party original binaries themselves.
 
-A full Git clone of this repository currently contains the archived client
-files, including the already-public Git history. GitHub-generated source
-archives after v1.1.0 deliberately omit those files via `export-ignore`. This
-packaging distinction does not resolve whether the upstream author authorizes
-redistribution or modified public hosting. The remaining scenarios are:
-
-- **The archive is absent** (a scrubbed or public export that cannot ship the
-  proprietary client). `bun run prepare:client` exits 1 on the first missing
-  file — `Missing archived asset: /assets/…; restore it from Git` — and the
-  service refuses to start without `web/`. Recovery is `bun run
-capture:client`, which re-downloads the snapshot from the live upstream.
-  Because upstream filenames are content-hashed, a path that still serves
-  returns byte-identical content and `verify-capture.py` confirms it against
-  the lock — the archive is rebuilt exactly, not approximately.
-- **Upstream has rotated its build.** Paths may 404 (the capture records them
-  `missing`, exit 1) or resolve only under new logical names (`diff-capture.py`
-  reports `added`/`removed` plus which patch anchors no longer hold). There is
-  no automatic adoption — the lock is a ratchet, not a suggestion — so the
-  options are restore the archive from a clone or deploy host, or deliberately
-  adopt the new upstream by updating the lock and re-proving every anchor.
-- **Do not "fix" this by vendoring assets elsewhere.** The originals belong to
-  their rights holders (see `NOTICE`); the upstream author has not granted this project redistribution rights;
-  keep the source-only public archive separate from the original client.
+`NOTICE` documents what the GPL covers and excludes. Better Party is for
+multiplayer sessions; visit <https://putt.day/> for the official daily holes
+and single-player game.
 
 ### First run
 

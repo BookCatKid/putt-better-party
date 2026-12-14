@@ -13,7 +13,7 @@ bun run lint
 bun run check
 ```
 
-The quality check runs Prettier, ESLint, Ruff, ShellCheck, strict TypeScript checking and the offline unit tests. CI uses the same check. The installed pre-commit hook formats and lints staged source, runs the type checker and runs the unit tests. Generated assets and room data are excluded from source control and formatting. The complete original asset snapshot is stored under `private-client/`, with every file listed by exact SHA-256 in `scripts/client-lock.json`. The quality check and pre-commit hook run `bun run prepare:client` to reconstruct the original validator and patched browser client offline. Catalog unit tests mock only public network answers and exercise the original pinned validator. No asset downloads or live public server are required.
+The quality check runs Prettier, ESLint, Ruff, ShellCheck, strict TypeScript checking and the offline unit tests. CI uses the same check. The installed pre-commit hook formats and lints staged source, runs the type checker and runs the unit tests. Generated assets and room data are excluded from source control and formatting. Original putt.day assets are **not tracked**: `private-client/` is a SHA-256-verified local cache. `bun run prepare:client` retrieves only missing files from their exact original URLs at putt.day and then rebuilds the generated validator and patched browser client. Once cached, preparation is fully offline; `BP_CLIENT_OFFLINE=1` enforces that. CI caches the original client by its lock-file hash across runs, so routine commits don't repeatedly download assets from the upstream site. Catalog unit tests mock public network answers and exercise the original pinned validator.
 
 ### Coverage
 
@@ -210,7 +210,7 @@ bun run capture:client
 
 The capture script discovers the current public entry modules, traverses literal imports, inspects stock asset registries and GLB texture references, and stages the downloaded artifacts and hash manifest in a timestamped capture directory. It does not collect account credentials, HAR files or private party traffic.
 
-Capture and preparation are intentionally separate. `capture:client` discovers and saves candidate upstream releases under `captures/`; it never applies them to the archive or generated build. `prepare:client` reads only the committed snapshot, verifies every hash before touching generated output, and rebuilds `web/` and `private-client/validation/`. Missing or modified originals are errors: restore them from Git rather than downloading replacements.
+Capture and preparation are intentionally separate. `capture:client` discovers and saves candidate upstream releases under `captures/`; it never adopts a new version. `prepare:client` verifies the exact committed SHA-256 manifest, downloads missing originals from the official host, and builds `web/` including its local validator closure. Mismatched cached or fetched bytes fail loudly: never silently substitute a newer client. The separate private upstream archive retains prior versions for binary diffs.
 
 Compare a capture's manifest against `scripts/client-lock.json`. Reverse-engineer changed bundles before updating patch bindings or protocol assumptions. When adopting a reviewed release, update the complete asset lock and corresponding original files together, remove superseded tracked paths, and stage only the verified originals with `git add -f`. Check both unit tests and browser integration before adopting it. Do not make the repository or archived assets public without appropriate permission.
 

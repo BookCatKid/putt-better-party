@@ -1,6 +1,6 @@
 {
   "name": "putt-better-party",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "license": "GPL-3.0-or-later",
   "private": true,
   "type": "module",
@@ -8,6 +8,7 @@
     "start": "bun src/server.ts",
     "test": "bun test",
     "prepare:client": "python3 scripts/prepare-client.py",
+    "client:verify": "python3 scripts/ensure-client.py --offline",
     "capture:client": "python3 scripts/capture-client.py",
     "capture:verify": "python3 scripts/verify-capture.py",
     "capture:diff": "python3 scripts/diff-capture.py",
